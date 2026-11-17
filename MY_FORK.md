@@ -109,7 +109,10 @@ flutter test
 | 数据兼容 | `lib/app/models/category.dart`、Controller、`lib/data/app_database.dart`、`ledger_repository.dart`、`lib/app/backup/legacy_book_scope.dart` |
 | 看板与面板配置 | `lib/pages/reports_page.dart`、`category_share_panel.dart`、`lib/app/report_analysis.dart`、`models/preferences.dart`、Controller `_normalizePanelSettings` |
 | 国际化 | 两份 ARB；生成 Dart 通过 `flutter gen-l10n` 更新 |
+| 上游通用规范 | `lib/app/auto_save.dart`、`lib/app/haptics.dart`、`common_widgets_forms.dart`；个人页面同样适用 |
 | 个人构建 | `.github/workflows/mine-build.yml` |
+
+个人功能同样遵守上游在 v1.21.0 / v1.21.1 定下的两条通用规范：已有实体的编辑页默认自动保存（`AutoSave` + `AutoSavePopScope`，不再加页面级保存按钮），触感只经 `VeriHaptics` 发送（不直接调 `HapticFeedback`）。一句话确认页、关键词弹层这类需分别确认的业务动作仍保留显式确认，不属于自动保存范围。
 
 用户授权同步后，先确认工作树干净，fetch 上游，检查提交范围和 schema 版本；用 `git merge-tree` 预演，再在临时同步分支 `git merge --no-commit --no-ff <upstream-sha>`。不使用整文件选上游来覆盖个人功能，不把无文本冲突等同于行为兼容。
 

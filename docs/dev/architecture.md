@@ -17,6 +17,7 @@ Controller 经 repository 写库。`VeriFinController.create()` 是生产初始�
 | 一句话与分类关键词 | `quick_entry_text.dart`、`category_suggest.dart`、`category_tree.dart`、`pages/quick_text_entry_sheet.dart`、`pages/sheets.dart`；分类模型/SQLite v20 持久化，见 [技术决策](tech-decisions.md) |
 | 看板分类占比与排行 | `pages/reports_page.dart`、`pages/category_share_panel.dart`、`report_analysis.dart`、`models/preferences.dart`；三 Tab 共用计算与卡片 |
 | 共享绘制、锚点菜单、图表 | `common_widgets.dart`、`chart_painters.dart`、`root_navigation.dart`、`veri_bottom_bar.dart`；锚点菜单直接使用 `package:anchored_menu`，视觉令牌在 `app_theme.dart` 桥接；[统一设计](../design/design-system.md) |
+| 触感 | `lib/app/haptics.dart`；`VeriHaptics` 是唯一出口（`tick` / `tap` / `commit` / `emphasis`），开关由 Controller 单向镜像，Material 长按震动由调用点 `enableFeedback: false` 收编；规则见 [触感反馈](../design/ui-guidelines.md) |
 | 多币种、预算、退款 | [多币种](multi-currency.md)、[单期预算](category-budget-override.md)、[退款](refund.md)、[交易保存校验与退款金额精度](entry-save-validation.md) |
 | 导入、备份 | `lib/app/backup/import/`、`lib/app/backup/`；只在预览确认后落库，字节格式仅由 BackupService 编解码 |
 | 图片附件 | `lib/app/attachments/attachment_store.dart` 是字节唯一入口（文件存储、暂存、孤儿回收、迁移期物化）；SQLite 只存元数据；`image_picker_cleanup_io.dart` 只删除选择器缓存副本；[设计](attachment-storage-and-backup.md) |

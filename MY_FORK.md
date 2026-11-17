@@ -9,8 +9,8 @@
 | 个人仓库 / origin | `https://github.com/yaarb55646/verifin` |
 | 开发分支 | `mine`；`main` 仅作上游镜像 |
 | 上游 / upstream | `https://github.com/LumiDesk/verifin` |
-| 当前对齐的上游源码 | `ef38742`（包含 v1.20.17 及其后的依赖、维护流程更新） |
-| 应用版本 | `1.20.17+187`，随上游带入，不代表个人发版 |
+| 当前对齐的上游源码 | `64f78f7`（v1.21.1：全局自动保存与统一触感反馈） |
+| 应用版本 | `1.21.1+189`，随上游带入，不代表个人发版 |
 | 数据库 | 个人 SQLite v20；该上游提交仍为 v19 |
 | Android applicationId | `top.talyra42.verifin` |
 | 许可证 | GPL-3.0-or-later，保留上游版权与 LICENSE |
@@ -86,7 +86,7 @@ flutter test
 
 本地诊断使用 `--flavor diagnostic` 隔离用户数据。正式交付由 CI 构建；同步源码不等于已有可验收 APK。界面截图说明见 [截图目录](docs/screenshots/README.md)。
 
-当前仍有待修复的导入缺陷：[L16 · 不完整随手记 xlsx 可能静默漏导入](docs/dev/known-limitations.md#l16--不完整的随手记-xlsx-可能漏导入整张工作表且不报错)。原有测试通过不代表覆盖此异常输入；复现方法和修复要求以该条目为准。
+当前仍有待修复的导入缺陷：[L17 · 不完整随手记 xlsx 可能静默漏导入](docs/dev/known-limitations.md#l17--不完整的随手记-xlsx-可能漏导入整张工作表且不报错)。原有测试通过不代表覆盖此异常输入；复现方法和修复要求以该条目为准。
 
 ## 个人 APK 与更新边界
 

@@ -5,6 +5,7 @@
 - 样式方案：Flutter Material 3 + 项目自有设计令牌（`veri*` 颜色、`veriRadius*` 圆角、`VeriPage` / `VeriCard` / `VeriHeader` 页面骨架）；不使用 CSS，业务代码不硬编码颜色、圆角等视觉值，统一走设计令牌与主题。
 - UI 组件库：Flutter Material 3 + `fl_chart`、`anchored_menu`、`home_widget`；本地 vendor `third_party/liquid_glass_widgets` 只用于可选的液态玻璃底栏。
 - 工具链：Flutter 3.47.2（与 CI 固定版本一致）、Java 17+、Android SDK（含 NDK 与 CMake）；正式 APK/AAB 只由 CI 构建。
+- 本机工具位置优先查根目录可选的 `LOCAL_ENVIRONMENT.md`（已被 Git 忽略）与 `android/local.properties`。**沙箱、容器或远程环境无法访问宿主工具，不代表本机未安装；不得据此自行下载、解压或搭建另一套工具链。** 具体处理见下方「日常开发」与 [Android 开发](docs/dev/android-development.md)。
 
 上游仅接受维护者 PR，外部反馈只通过 Issue。个人 fork 的 `mine` 分支按下方个人约定维护，不将同步源码视为授权向上游提交 PR 或发版。
 
@@ -219,7 +220,7 @@ dart run scripts/widget_previews.dart
 - 日常调试使用独立 `diagnostic` flavor 运行正式入口做 hot reload，避免覆盖用户账目；`diagnostic` 使用独立 applicationId 与正式数据隔离，可以运行 `lib/main.dart` 或最小绘制入口，但**不是交付物**。
 - 验证 GitHub 渠道、检查更新或正式包外观时使用 `--flavor github`；验证 Play 渠道时使用 `--flavor play --dart-define=UPDATE_CHECK=false`。所有构建都显式带 flavor。桌面 widget 测试不能替代 Android 原生能力、生命周期和性能验收。
 - 不再维护 Web 预览、WASM 或浏览器测试；不要创建独立演示 UI。布局测试保留 393×852 与窄屏尺寸；视觉迭代保留首页预算圆环、支出/剩余日均、概览指标方块和“我的”四列宫格。
-- 手机开发前先按 `docs/dev/android-development.md` 检测 Flutter（与 CI 固定版本一致）、Java、Android SDK、adb 与 `local.properties`。缺工具时优先复用已安装版本；**需要安装或升级会改动现有 SDK/JDK/PATH 的，先说明影响并取得用户同意**，安装后复检。权限、下载或手机授权实际受阻时才请求用户处理。
+- 手机开发前先按 `docs/dev/android-development.md` 检测 Flutter（与 CI 固定版本一致）、Java、Android SDK、adb 与 `local.properties`，并读取可用的 `LOCAL_ENVIRONMENT.md`。命令不在 PATH 时先用已记录的完整路径验证；无法读取本机说明、宿主磁盘或执行工具时，报告实际环境、已尝试的路径/命令和错误，请用户确认可访问的运行方式，继续不依赖工具链的工作。**安装、升级或另建 Flutter/JDK/Android SDK/NDK/CMake 前，必须说明缺少项、安装位置与影响，并取得用户对该方案的明确授权；临时目录、沙箱或容器内安装同样适用，不能用它绕过确认。** 已获授权的同一方案不重复询问。普通项目依赖解析按任务授权执行，但不包含自动补装工具链；安装后复检。
 - **Android 构建的 NDK/CMake 前置**：Flutter 3.47 的 Gradle 插件会强制使用 NDK `28.2.13676358`；AGP 9 默认使用 CMake `3.22.1`。构建前确认 `<android-sdk>/ndk/28.2.13676358/source.properties` 与 `<android-sdk>/cmake/3.22.1/bin/cmake.exe` 存在。`cmdline-tools` 23 已弃用 `sdkmanager`，不要依赖 Flutter 的自动 NDK 安装；用 Android Studio SDK Manager 或 `android sdk install` 安装。
 - 提交前执行 `dart format .`、`flutter analyze` 和 `flutter test`。只改文档时至少做 `git diff --check`、链接和路径校验，可不运行 Flutter 测试，但要在汇报中说明。
 - 不把本地 `flutter build apk` 当成交付依据；正式 APK/AAB 由 GitHub Actions 构建。

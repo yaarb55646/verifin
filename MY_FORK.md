@@ -71,6 +71,8 @@
 
 Flutter 3.47.2（与 CI 一致）、随附 Dart、Java 17+、Android SDK；NDK/CMake 要求见 [Android 开发](docs/dev/android-development.md)。通过本机检测定位安装位置，不将绝对路径、设备标识或环境变量值写入仓库。
 
+本机具体路径和 PowerShell 命令记录在根目录 `LOCAL_ENVIRONMENT.md`（可选、Git 忽略，不随 clone 分发），工具任务开始时先读该文件与 `android/local.properties`。文件或宿主磁盘在沙箱中不可见时，应按 [AGENTS.md](AGENTS.md) 报告访问阻碍并询问可访问的运行方式；不得当作工具未安装，自行另建整套环境。新增或升级工具链的授权边界见 [Android 开发](docs/dev/android-development.md)。
+
 ```powershell
 flutter --version
 flutter pub get

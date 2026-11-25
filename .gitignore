@@ -12,6 +12,9 @@
 .swiftpm/
 migrate_working_dir/
 
+# 本机工具链说明（包含个人安装路径，不入库）
+/LOCAL_ENVIRONMENT.md
+
 # IntelliJ related
 *.iml
 *.ipr

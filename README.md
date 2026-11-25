@@ -99,6 +99,8 @@ flutter analyze && flutter test
 
 正式 APK/AAB 由 CI 构建，本地 APK 不作为交付物。渠道差异、R8 和签名约束以 [技术决策](docs/dev/tech-decisions.md) 与工作流为准。
 
+本机工具路径可记录在 Git 忽略的 `LOCAL_ENVIRONMENT.md`。代理应先查已有环境；沙箱无法访问宿主工具时先说明阻碍并询问运行方式，另建或升级工具链须取得明确授权，详见 [Android 开发](docs/dev/android-development.md)。
+
 ## 文档
 
 | 文档 | 内容 |

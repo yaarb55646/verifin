@@ -4,25 +4,35 @@ Veri Fin 只维护 Android 应用；电脑上的单元/widget/ffi 测试保留�
 设计评审直接使用正式 `lib/main.dart`，不复制页面。公共规范由 `AGENTS.md` 和 docs 维护，
 `CLAUDE.md` 只链接 AGENTS。
 
-## 环境检测与自动补齐
+## 环境检测与安装边界
 
 每次 Android 任务先检查工作树、`flutter --version`、`flutter doctor -v`、
-`adb devices -l`、Java 和 `android/local.properties`。Flutter 版本以两个 CI 工作流
+`adb devices -l`、Java 和 `android/local.properties`；根目录存在 `LOCAL_ENVIRONMENT.md`
+时先读取其中的本机工具位置。该文件已被 Git 忽略，不随 clone 分发，缺失不代表未安装工具。
+Flutter 版本以 CI 工作流
 的 `flutter-version` 为准，当前 **3.47.2**。不要静默升级到其他 stable 版本。
 
 上述检查已收进 `dart run scripts/doctor.dart`（加 `--devices` 附带 adb 设备列表）：
 它会比对 PATH 上的 Flutter 版本与 CI 固定版本、核对 Android SDK 是否真的装了
 platforms/build-tools、检查 JDK/adb/gh，并在失败项上给出对应的修复入口。
 
-**工具缺失时先定位并说明官方安装步骤；能复用现有安装就不要改动环境。** 涉及系统级改动
-（JDK/SDK/PATH/注册表）或权限、设备授权时先取得用户同意，不能只以“没有 Android 环境”结束。
-优先复用现有安装，不覆盖其他项目的 SDK、不改签名，不把管理员机器的固定路径写进已提交配置。
-只在下载/权限/设备授权确实阻塞时说明具体原因。
+**先区分“命令不在 PATH”“宿主工具不可访问”和“已确认缺少工具”。** 命令找不到时，
+先检查本机说明、环境变量与 `local.properties`，再用完整路径验证。沙箱、容器或远程执行
+环境看不到宿主磁盘时，报告实际环境、尝试的路径/命令及错误，请用户确认可访问的运行方式；
+继续不依赖工具链的工作，不把访问失败解释为需要重新安装。
 
-Windows 安装顺序：
+**下载、解压、安装、升级或另建 Flutter/JDK/Android SDK/NDK/CMake 前，必须说明缺少项、
+安装位置及影响，并取得用户对该方案的明确授权。** 在临时目录、沙箱或容器内安装同样适用；
+不得因不改宿主 PATH 而自行搭建第二套环境。已获授权的同一方案不重复询问。普通项目依赖
+解析按任务授权执行，但不能借 `pub get` 或 Gradle 构建隐式补装工具链。
+修改系统级 PATH/注册表或处理权限、设备授权时也须先取得同意。
+优先复用现有安装，不覆盖其他项目的 SDK、不改签名，不把本机固定路径写进已提交配置。
 
-1. 用 `Get-Command flutter,java,adb,git,gh`、`JAVA_HOME`、`ANDROID_HOME` 和
-   `android/local.properties` 找现有工具，不要假设固定安装路径。
+Windows 检测与安装顺序（安装步骤须先获授权）：
+
+1. 先读可用的 `LOCAL_ENVIRONMENT.md`，结合 `Get-Command flutter,java,adb,git,gh`、
+   `JAVA_HOME`、`ANDROID_HOME` 和 `android/local.properties` 找现有工具，
+   不要假设固定安装路径；命令不在 PATH 时验证已记录的完整路径。
 2. 缺 Git/JDK 时优先使用系统包管理器，例如 winget 的 `Git.Git`、
    `EclipseAdoptium.Temurin.17.JDK`。CI 使用 Java 17；本地可用 17 或更高版本，
    但要以 `flutter doctor` 与实际 Gradle 构建为准，不要静默改变 CI 固定版本。
@@ -58,7 +68,8 @@ Windows 安装顺序：
 Gradle 构建为准。不要把本机 SDK/JDK 路径写进仓库文档或提交的配置；
 `android/local.properties` 由 Flutter 维护且不提交。
 
-个人 fork 的工具链要求和验收方式见 [MY_FORK.md](../../MY_FORK.md)。实际安装路径通过本机工具检测，不写入仓库文档。
+个人 fork 的工具链要求和验收方式见 [MY_FORK.md](../../MY_FORK.md)。实际安装路径通过本机工具检测，
+可写入被忽略的 `LOCAL_ENVIRONMENT.md`，不写入受版本控制的文档或配置。本文不替代本机路径记录。
 
 复核（新终端）：
 

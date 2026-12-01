@@ -74,6 +74,14 @@ void main() {
   });
 
   group('parseQuickEntryText 无金额场景', () {
+    for (final (input, places) in [('1÷3', 0), ('1-1', 2), ('1-2', 2)]) {
+      test('算式 $input 结果不是正金额时保留整段原文', () {
+        final parsed = parseQuickEntryText(input, decimalPlaces: places);
+        expect(parsed.amount, isNull);
+        expect(parsed.note, input);
+      });
+    }
+
     test('纯文字 → amount 为 null，整段留作备注', () {
       final parsed = parseQuickEntryText('早餐');
       expect(parsed.amount, isNull);

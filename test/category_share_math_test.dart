@@ -38,10 +38,10 @@ void main() {
   LedgerEntry entry(
     String id,
     String categoryId,
-    double base, {
+    int base, {
     String bookId = 'book',
     EntryType type = EntryType.expense,
-    double refunded = 0,
+    int refunded = 0,
     bool excluded = false,
     String currency = 'CNY',
   }) => LedgerEntry(

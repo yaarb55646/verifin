@@ -34,11 +34,11 @@ void main() {
         .id;
     final lunch = controller.categories.firstWhere((c) => c.label == '午餐').id;
     for (final (id, categoryId, amount, type) in [
-      ('breakfast', breakfast, 20.0, EntryType.expense),
-      ('lunch', lunch, 40.0, EntryType.expense),
-      ('direct', 'dining', 25.0, EntryType.expense),
-      ('traffic', 'transport', 15.0, EntryType.expense),
-      ('income', 'salary', 500.0, EntryType.income),
+      ('breakfast', breakfast, 2000, EntryType.expense),
+      ('lunch', lunch, 4000, EntryType.expense),
+      ('direct', 'dining', 2500, EntryType.expense),
+      ('traffic', 'transport', 1500, EntryType.expense),
+      ('income', 'salary', 50000, EntryType.income),
     ]) {
       controller.addEntry(
         LedgerEntry(
@@ -83,12 +83,12 @@ void main() {
     VeriDonutChart chart() => tester.widget<VeriDonutChart>(
       find.byKey(const Key('category_share_chart')),
     );
-    expect(chart().segments.map((s) => s.value), [85, 15]);
+    expect(chart().segments.map((s) => s.value), [8500, 1500]);
     expect(find.text('85.0%'), findsOneWidget);
     expect(find.text('100'), findsOneWidget);
     await tester.tap(find.byKey(const Key('category_share_subcategories')));
     await tester.pumpAndSettle();
-    expect(chart().segments.map((s) => s.value), [40, 25, 20, 15]);
+    expect(chart().segments.map((s) => s.value), [4000, 2500, 2000, 1500]);
     expect(find.text('餐饮 / 午餐'), findsOneWidget);
     expect(find.text('40.0%'), findsOneWidget);
     expect(find.text('40'), findsNothing);
@@ -114,7 +114,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('收入占比'), findsOneWidget);
-    expect(chart().segments.single.value, 500);
+    expect(chart().segments.single.value, 50000);
     expect(chart().selectedIndex, isNull);
     expect(controller.entries, hasLength(5));
   });
@@ -122,7 +122,7 @@ void main() {
   testWidgets('日常近7日、月统计当月、年统计当年分别过滤，日常排行复用', (tester) async {
     final controller = await seeded();
     final today = dateOnly(DateTime.now());
-    void add(String id, DateTime date, double amount) => controller.addEntry(
+    void add(String id, DateTime date, int amount) => controller.addEntry(
       LedgerEntry(
         id: id,
         bookId: controller.activeBook.id,
@@ -134,11 +134,11 @@ void main() {
         occurredAt: date,
       ),
     );
-    add('boundary', addCalendarDays(today, -6), 7);
-    add('outside-week', addCalendarDays(today, -7), 9);
+    add('boundary', addCalendarDays(today, -6), 700);
+    add('outside-week', addCalendarDays(today, -7), 900);
     // 月初/年初运行时，这两条也必须在近 7 日之外。
-    add('previous-month', DateTime(today.year, today.month - 1, 1), 11);
-    add('previous-year', DateTime(today.year - 1, 1, 1), 13);
+    add('previous-month', DateTime(today.year, today.month - 1, 1), 1100);
+    add('previous-year', DateTime(today.year - 1, 1, 1), 1300);
     for (final kind in [
       PanelPageKind.reportsDaily,
       PanelPageKind.reportsMonthly,
@@ -163,7 +163,7 @@ void main() {
         .widget<VeriDonutChart>(find.byKey(const Key('category_share_chart')))
         .segments
         .fold<double>(0, (s, e) => s + e.value);
-    expect(chartTotal(), 107);
+    expect(chartTotal(), 10700);
     expect(find.text('分类 · 标签排行'), findsOneWidget);
     expect(find.text('最近 7 天'), findsNWidgets(2));
     await tester.tap(find.text('月统计').first);

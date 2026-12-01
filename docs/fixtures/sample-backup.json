@@ -1,7 +1,7 @@
 {
   "app": "verifin",
-  "version": 2,
-  "exportedAt": "2026-07-03T16:00:00.000",
+  "version": 6,
+  "exportedAt": "2026-12-01T12:00:00.000",
   "data": {
     "ledgerBooks": [
       {
@@ -24,356 +24,499 @@
     "activeBookId": "default",
     "entries": [
       {
-        "id": "entry_20260703_001",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 28.5,
-        "categoryId": "dining",
-        "accountId": "acc_alipay",
-        "toAccountId": null,
-        "note": "午餐套餐",
-        "occurredAt": "2026-07-03T12:20:00.000",
-        "tagIds": ["tag_work_meal"],
-        "reimbursable": true
-      },
-      {
-        "id": "entry_20260703_001_refund",
+        "id": "entry_usd_refund_001",
         "bookId": "default",
         "type": "refund",
-        "amount": 8.5,
-        "categoryId": "dining",
-        "accountId": "acc_alipay",
+        "amount": 200,
+        "currencyCode": "USD",
+        "accountAmount": 200,
+        "baseAmount": 1440,
+        "conversionSource": "rateTable",
+        "categoryId": "category_1796103362406713_0",
+        "accountId": "acc_usd_cash",
         "toAccountId": null,
-        "note": "餐费部分退款",
-        "occurredAt": "2026-07-05T09:30:00.000",
-        "refundOf": "entry_20260703_001",
-        "settledAt": "2026-07-06T10:00:00.000"
-      },
-      {
-        "id": "entry_20260703_002",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 16.0,
-        "categoryId": "coffee",
-        "accountId": "acc_wechat",
-        "toAccountId": null,
-        "note": "下午咖啡",
-        "occurredAt": "2026-07-03T15:12:00.000"
-      },
-      {
-        "id": "entry_20260703_003",
-        "bookId": "default",
-        "type": "transfer",
-        "amount": 500.0,
-        "categoryId": "transfer_out",
-        "accountId": "acc_debit",
-        "toAccountId": "acc_alipay",
-        "note": "银行卡转入支付宝",
-        "occurredAt": "2026-07-03T18:00:00.000",
-        "fee": 2.0
-      },
-      {
-        "id": "entry_20260702_001",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 68.0,
-        "categoryId": "shopping",
-        "accountId": "acc_credit",
-        "toAccountId": null,
-        "note": "日用品",
-        "occurredAt": "2026-07-02T20:10:00.000"
-      },
-      {
-        "id": "entry_20260702_002",
-        "bookId": "default",
-        "type": "income",
-        "amount": 8200.0,
-        "categoryId": "salary",
-        "accountId": "acc_debit",
-        "toAccountId": null,
-        "note": "7月工资",
-        "occurredAt": "2026-07-02T09:30:00.000"
-      },
-      {
-        "id": "entry_20260702_003",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 600.0,
-        "categoryId": "shopping",
-        "accountId": "acc_wechat",
-        "toAccountId": null,
-        "note": "帮同事代付团建费",
-        "occurredAt": "2026-07-02T20:15:00.000",
-        "excludedFromBudget": true
-      },
-      {
-        "id": "entry_20260701_001",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 1880.0,
-        "categoryId": "housing",
-        "accountId": "acc_debit",
-        "toAccountId": null,
-        "note": "房租",
-        "occurredAt": "2026-07-01T08:40:00.000"
-      },
-      {
-        "id": "entry_20260701_002",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 42.0,
-        "categoryId": "transport",
-        "accountId": "acc_alipay",
-        "toAccountId": null,
-        "note": "地铁充值",
-        "occurredAt": "2026-07-01T19:05:00.000"
-      },
-      {
-        "id": "entry_20260630_001",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 129.0,
-        "categoryId": "entertainment",
-        "accountId": "acc_wechat",
-        "toAccountId": null,
-        "note": "电影和饮料",
-        "occurredAt": "2026-06-30T21:18:00.000"
-      },
-      {
-        "id": "entry_20260629_001",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 256.8,
-        "categoryId": "medical",
-        "accountId": "acc_debit",
-        "toAccountId": null,
-        "note": "体检复查",
-        "occurredAt": "2026-06-29T10:30:00.000"
-      },
-      {
-        "id": "entry_20260628_001",
-        "bookId": "default",
-        "type": "income",
-        "amount": 260.0,
-        "categoryId": "part_time",
-        "accountId": "acc_wechat",
-        "toAccountId": null,
-        "note": "周末兼职",
-        "occurredAt": "2026-06-28T22:00:00.000"
-      },
-      {
-        "id": "entry_20260627_001",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 320.0,
-        "categoryId": "pet",
-        "accountId": "acc_alipay",
-        "toAccountId": null,
-        "note": "宠物粮和驱虫",
-        "occurredAt": "2026-06-27T16:20:00.000"
-      },
-      {
-        "id": "entry_20260626_001",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 88.0,
-        "categoryId": "dining",
-        "accountId": "acc_cash",
-        "toAccountId": null,
-        "note": "朋友聚餐 AA",
-        "occurredAt": "2026-06-26T19:45:00.000"
-      },
-      {
-        "id": "entry_20260625_001",
-        "bookId": "default",
-        "type": "transfer",
-        "amount": 1200.0,
-        "categoryId": "repayment",
-        "accountId": "acc_debit",
-        "toAccountId": "acc_credit",
-        "note": "信用卡还款",
-        "occurredAt": "2026-06-25T11:00:00.000"
-      },
-      {
-        "id": "entry_20260620_001",
-        "bookId": "default",
-        "type": "income",
-        "amount": 58.2,
-        "categoryId": "interest",
-        "accountId": "acc_savings",
-        "toAccountId": null,
-        "note": "理财利息",
-        "occurredAt": "2026-06-20T08:00:00.000"
-      },
-      {
-        "id": "entry_20260618_001",
-        "bookId": "default",
-        "type": "income",
-        "amount": 1200.0,
-        "categoryId": "bonus",
-        "accountId": "acc_debit",
-        "toAccountId": null,
-        "note": "项目奖金",
-        "occurredAt": "2026-06-18T17:30:00.000"
-      },
-      {
-        "id": "entry_20260615_001",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 400.0,
-        "categoryId": "balance_adjust_expense",
-        "accountId": "acc_cash",
-        "toAccountId": null,
-        "note": "余额调整",
-        "occurredAt": "2026-06-15T21:00:00.000"
-      },
-      {
-        "id": "entry_20260612_001",
-        "bookId": "default",
-        "type": "income",
-        "amount": 300.0,
-        "categoryId": "balance_adjust_income",
-        "accountId": "acc_alipay",
-        "toAccountId": null,
-        "note": "余额调整",
-        "occurredAt": "2026-06-12T21:00:00.000"
-      },
-      {
-        "id": "entry_20260608_001",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 760.0,
-        "categoryId": "shopping",
-        "accountId": "acc_credit",
-        "toAccountId": null,
-        "note": "夏季衣物",
-        "occurredAt": "2026-06-08T14:25:00.000"
-      },
-      {
-        "id": "entry_20260605_001",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 138.0,
-        "categoryId": "transport",
-        "accountId": "acc_debit",
-        "toAccountId": null,
-        "note": "高铁票",
-        "occurredAt": "2026-06-05T07:50:00.000"
-      },
-      {
-        "id": "entry_20260530_001",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 233.0,
-        "categoryId": "dining",
-        "accountId": "acc_wechat",
-        "toAccountId": null,
-        "note": "家庭聚餐",
-        "occurredAt": "2026-05-30T18:45:00.000"
-      },
-      {
-        "id": "entry_20260525_001",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 96.0,
-        "categoryId": "coffee",
-        "accountId": "acc_alipay",
-        "toAccountId": null,
-        "note": "咖啡豆",
-        "occurredAt": "2026-05-25T10:10:00.000"
-      },
-      {
-        "id": "entry_20260520_001",
-        "bookId": "default",
-        "type": "income",
-        "amount": 600.0,
-        "categoryId": "reimbursement",
-        "accountId": "acc_debit",
-        "toAccountId": null,
-        "note": "差旅报销",
-        "occurredAt": "2026-05-20T16:20:00.000"
-      },
-      {
-        "id": "entry_20260515_001",
-        "bookId": "default",
-        "type": "expense",
-        "amount": 1500.0,
-        "categoryId": "investment",
-        "accountId": "acc_debit",
-        "toAccountId": null,
-        "note": "基金定投",
-        "occurredAt": "2026-05-15T09:40:00.000"
-      },
-      {
-        "id": "entry_travel_001",
-        "bookId": "book_travel",
-        "type": "expense",
-        "amount": 680.0,
-        "categoryId": "travel",
-        "accountId": "acc_travel_cash",
-        "toAccountId": null,
-        "note": "酒店预付",
-        "occurredAt": "2026-06-10T21:30:00.000"
-      },
-      {
-        "id": "entry_travel_002",
-        "bookId": "book_travel",
-        "type": "expense",
-        "amount": 128.0,
-        "categoryId": "dining",
-        "accountId": "acc_travel_card",
-        "toAccountId": null,
-        "note": "旅行晚餐",
-        "occurredAt": "2026-06-11T20:10:00.000"
+        "note": "美元消费部分退款",
+        "occurredDate": "2026-07-09",
+        "occurredTime": 32400,
+        "refundOf": "entry_usd_expense_001",
+        "settledDate": "2026-07-10"
       },
       {
         "id": "entry_usd_expense_001",
         "bookId": "default",
         "type": "expense",
-        "amount": 10.0,
+        "amount": 1000,
         "currencyCode": "USD",
-        "accountAmount": 10.0,
-        "baseAmount": 72.0,
+        "accountAmount": 1000,
+        "baseAmount": 7200,
         "conversionSource": "rateTable",
-        "categoryId": "dining",
+        "categoryId": "category_1796103362406713_0",
         "accountId": "acc_usd_cash",
         "toAccountId": null,
         "note": "美元午餐",
-        "occurredAt": "2026-07-08T12:00:00.000",
-        "refundedBaseAmount": 14.4
-      },
-      {
-        "id": "entry_usd_refund_001",
-        "bookId": "default",
-        "type": "refund",
-        "amount": 2.0,
-        "currencyCode": "USD",
-        "accountAmount": 2.0,
-        "baseAmount": 14.4,
-        "conversionSource": "rateTable",
-        "categoryId": "dining",
-        "accountId": "acc_usd_cash",
-        "toAccountId": null,
-        "note": "美元消费部分退款",
-        "occurredAt": "2026-07-09T09:00:00.000",
-        "refundOf": "entry_usd_expense_001",
-        "settledAt": "2026-07-10T10:00:00.000"
+        "occurredDate": "2026-07-08",
+        "occurredTime": 43200,
+        "refundedBaseAmount": 1440
       },
       {
         "id": "entry_cross_transfer_001",
         "bookId": "default",
         "type": "transfer",
-        "amount": 720.0,
+        "amount": 72000,
         "currencyCode": "CNY",
-        "accountAmount": 720.0,
-        "toAccountAmount": 100.0,
-        "baseAmount": 0.0,
+        "accountAmount": 72000,
+        "toAccountAmount": 10000,
+        "baseAmount": 0,
         "conversionSource": "manual",
-        "categoryId": "transfer_out",
+        "categoryId": "category_1796103362406713_18",
         "accountId": "acc_debit",
         "toAccountId": "acc_usd_cash",
         "note": "人民币兑换美元现金",
-        "occurredAt": "2026-07-07T18:00:00.000"
+        "occurredDate": "2026-07-07",
+        "occurredTime": 64800
+      },
+      {
+        "id": "entry_20260703_001_refund",
+        "bookId": "default",
+        "type": "refund",
+        "amount": 850,
+        "currencyCode": "CNY",
+        "accountAmount": 850,
+        "baseAmount": 850,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_0",
+        "accountId": "acc_alipay",
+        "toAccountId": null,
+        "note": "餐费部分退款",
+        "occurredDate": "2026-07-05",
+        "occurredTime": 34200,
+        "refundOf": "entry_20260703_001",
+        "settledDate": "2026-07-06"
+      },
+      {
+        "id": "entry_20260703_003",
+        "bookId": "default",
+        "type": "transfer",
+        "amount": 50000,
+        "currencyCode": "CNY",
+        "accountAmount": 50000,
+        "toAccountAmount": 50000,
+        "baseAmount": 0,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_18",
+        "accountId": "acc_debit",
+        "toAccountId": "acc_alipay",
+        "note": "银行卡转入支付宝",
+        "occurredDate": "2026-07-03",
+        "occurredTime": 64800,
+        "fee": 200
+      },
+      {
+        "id": "entry_20260703_002",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 1600,
+        "currencyCode": "CNY",
+        "accountAmount": 1600,
+        "baseAmount": 1600,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_6",
+        "accountId": "acc_wechat",
+        "toAccountId": null,
+        "note": "下午咖啡",
+        "occurredDate": "2026-07-03",
+        "occurredTime": 54720
+      },
+      {
+        "id": "entry_20260703_001",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 2850,
+        "currencyCode": "CNY",
+        "accountAmount": 2850,
+        "baseAmount": 2850,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_0",
+        "accountId": "acc_alipay",
+        "toAccountId": null,
+        "note": "午餐套餐",
+        "occurredDate": "2026-07-03",
+        "occurredTime": 44400,
+        "tagIds": [
+          "tag_1796103362406713_42"
+        ],
+        "reimbursable": true,
+        "refundedBaseAmount": 850
+      },
+      {
+        "id": "entry_20260702_003",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 60000,
+        "currencyCode": "CNY",
+        "accountAmount": 60000,
+        "baseAmount": 60000,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_2",
+        "accountId": "acc_wechat",
+        "toAccountId": null,
+        "note": "帮同事代付团建费",
+        "occurredDate": "2026-07-02",
+        "occurredTime": 72900,
+        "excludedFromBudget": true
+      },
+      {
+        "id": "entry_20260702_001",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 6800,
+        "currencyCode": "CNY",
+        "accountAmount": 6800,
+        "baseAmount": 6800,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_2",
+        "accountId": "acc_credit",
+        "toAccountId": null,
+        "note": "日用品",
+        "occurredDate": "2026-07-02",
+        "occurredTime": 72600
+      },
+      {
+        "id": "entry_20260702_002",
+        "bookId": "default",
+        "type": "income",
+        "amount": 820000,
+        "currencyCode": "CNY",
+        "accountAmount": 820000,
+        "baseAmount": 820000,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_10",
+        "accountId": "acc_debit",
+        "toAccountId": null,
+        "note": "7月工资",
+        "occurredDate": "2026-07-02",
+        "occurredTime": 34200
+      },
+      {
+        "id": "entry_20260701_002",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 4200,
+        "currencyCode": "CNY",
+        "accountAmount": 4200,
+        "baseAmount": 4200,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_1",
+        "accountId": "acc_alipay",
+        "toAccountId": null,
+        "note": "地铁充值",
+        "occurredDate": "2026-07-01",
+        "occurredTime": 68700
+      },
+      {
+        "id": "entry_20260701_001",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 188000,
+        "currencyCode": "CNY",
+        "accountAmount": 188000,
+        "baseAmount": 188000,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_3",
+        "accountId": "acc_debit",
+        "toAccountId": null,
+        "note": "房租",
+        "occurredDate": "2026-07-01",
+        "occurredTime": 31200
+      },
+      {
+        "id": "entry_20260630_001",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 12900,
+        "currencyCode": "CNY",
+        "accountAmount": 12900,
+        "baseAmount": 12900,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_4",
+        "accountId": "acc_wechat",
+        "toAccountId": null,
+        "note": "电影和饮料",
+        "occurredDate": "2026-06-30",
+        "occurredTime": 76680
+      },
+      {
+        "id": "entry_20260629_001",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 25680,
+        "currencyCode": "CNY",
+        "accountAmount": 25680,
+        "baseAmount": 25680,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_5",
+        "accountId": "acc_debit",
+        "toAccountId": null,
+        "note": "体检复查",
+        "occurredDate": "2026-06-29",
+        "occurredTime": 37800
+      },
+      {
+        "id": "entry_20260628_001",
+        "bookId": "default",
+        "type": "income",
+        "amount": 26000,
+        "currencyCode": "CNY",
+        "accountAmount": 26000,
+        "baseAmount": 26000,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_15",
+        "accountId": "acc_wechat",
+        "toAccountId": null,
+        "note": "周末兼职",
+        "occurredDate": "2026-06-28",
+        "occurredTime": 79200
+      },
+      {
+        "id": "entry_20260627_001",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 32000,
+        "currencyCode": "CNY",
+        "accountAmount": 32000,
+        "baseAmount": 32000,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_7",
+        "accountId": "acc_alipay",
+        "toAccountId": null,
+        "note": "宠物粮和驱虫",
+        "occurredDate": "2026-06-27",
+        "occurredTime": 58800
+      },
+      {
+        "id": "entry_20260626_001",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 8800,
+        "currencyCode": "CNY",
+        "accountAmount": 8800,
+        "baseAmount": 8800,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_0",
+        "accountId": "acc_cash",
+        "toAccountId": null,
+        "note": "朋友聚餐 AA",
+        "occurredDate": "2026-06-26",
+        "occurredTime": 71100
+      },
+      {
+        "id": "entry_20260625_001",
+        "bookId": "default",
+        "type": "transfer",
+        "amount": 120000,
+        "currencyCode": "CNY",
+        "accountAmount": 120000,
+        "toAccountAmount": 120000,
+        "baseAmount": 0,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_20",
+        "accountId": "acc_debit",
+        "toAccountId": "acc_credit",
+        "note": "信用卡还款",
+        "occurredDate": "2026-06-25",
+        "occurredTime": 39600
+      },
+      {
+        "id": "entry_20260620_001",
+        "bookId": "default",
+        "type": "income",
+        "amount": 5820,
+        "currencyCode": "CNY",
+        "accountAmount": 5820,
+        "baseAmount": 5820,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_12",
+        "accountId": "acc_savings",
+        "toAccountId": null,
+        "note": "理财利息",
+        "occurredDate": "2026-06-20",
+        "occurredTime": 28800
+      },
+      {
+        "id": "entry_20260618_001",
+        "bookId": "default",
+        "type": "income",
+        "amount": 120000,
+        "currencyCode": "CNY",
+        "accountAmount": 120000,
+        "baseAmount": 120000,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_14",
+        "accountId": "acc_debit",
+        "toAccountId": null,
+        "note": "项目奖金",
+        "occurredDate": "2026-06-18",
+        "occurredTime": 63000
+      },
+      {
+        "id": "entry_20260615_001",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 40000,
+        "currencyCode": "CNY",
+        "accountAmount": 40000,
+        "baseAmount": 40000,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_9",
+        "accountId": "acc_cash",
+        "toAccountId": null,
+        "note": "余额调整",
+        "occurredDate": "2026-06-15",
+        "occurredTime": 75600
+      },
+      {
+        "id": "entry_20260612_001",
+        "bookId": "default",
+        "type": "income",
+        "amount": 30000,
+        "currencyCode": "CNY",
+        "accountAmount": 30000,
+        "baseAmount": 30000,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_17",
+        "accountId": "acc_alipay",
+        "toAccountId": null,
+        "note": "余额调整",
+        "occurredDate": "2026-06-12",
+        "occurredTime": 75600
+      },
+      {
+        "id": "entry_travel_002",
+        "bookId": "book_travel",
+        "type": "expense",
+        "amount": 12800,
+        "currencyCode": "CNY",
+        "accountAmount": 12800,
+        "baseAmount": 12800,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_21",
+        "accountId": "acc_travel_card",
+        "toAccountId": null,
+        "note": "旅行晚餐",
+        "occurredDate": "2026-06-11",
+        "occurredTime": 72600
+      },
+      {
+        "id": "entry_travel_001",
+        "bookId": "book_travel",
+        "type": "expense",
+        "amount": 68000,
+        "currencyCode": "CNY",
+        "accountAmount": 68000,
+        "baseAmount": 68000,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_29",
+        "accountId": "acc_travel_cash",
+        "toAccountId": null,
+        "note": "酒店预付",
+        "occurredDate": "2026-06-10",
+        "occurredTime": 77400
+      },
+      {
+        "id": "entry_20260608_001",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 76000,
+        "currencyCode": "CNY",
+        "accountAmount": 76000,
+        "baseAmount": 76000,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_2",
+        "accountId": "acc_credit",
+        "toAccountId": null,
+        "note": "夏季衣物",
+        "occurredDate": "2026-06-08",
+        "occurredTime": 51900
+      },
+      {
+        "id": "entry_20260605_001",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 13800,
+        "currencyCode": "CNY",
+        "accountAmount": 13800,
+        "baseAmount": 13800,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_1",
+        "accountId": "acc_debit",
+        "toAccountId": null,
+        "note": "高铁票",
+        "occurredDate": "2026-06-05",
+        "occurredTime": 28200
+      },
+      {
+        "id": "entry_20260530_001",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 23300,
+        "currencyCode": "CNY",
+        "accountAmount": 23300,
+        "baseAmount": 23300,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_0",
+        "accountId": "acc_wechat",
+        "toAccountId": null,
+        "note": "家庭聚餐",
+        "occurredDate": "2026-05-30",
+        "occurredTime": 67500
+      },
+      {
+        "id": "entry_20260525_001",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 9600,
+        "currencyCode": "CNY",
+        "accountAmount": 9600,
+        "baseAmount": 9600,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_6",
+        "accountId": "acc_alipay",
+        "toAccountId": null,
+        "note": "咖啡豆",
+        "occurredDate": "2026-05-25",
+        "occurredTime": 36600
+      },
+      {
+        "id": "entry_20260520_001",
+        "bookId": "default",
+        "type": "income",
+        "amount": 60000,
+        "currencyCode": "CNY",
+        "accountAmount": 60000,
+        "baseAmount": 60000,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_16",
+        "accountId": "acc_debit",
+        "toAccountId": null,
+        "note": "差旅报销",
+        "occurredDate": "2026-05-20",
+        "occurredTime": 58800
+      },
+      {
+        "id": "entry_20260515_001",
+        "bookId": "default",
+        "type": "expense",
+        "amount": 150000,
+        "currencyCode": "CNY",
+        "accountAmount": 150000,
+        "baseAmount": 150000,
+        "conversionSource": "legacy",
+        "categoryId": "category_1796103362406713_13",
+        "accountId": "acc_debit",
+        "toAccountId": null,
+        "note": "基金定投",
+        "occurredDate": "2026-05-15",
+        "occurredTime": 34800
       }
     ],
     "accounts": [
@@ -383,12 +526,15 @@
         "name": "美元现金",
         "type": "cash",
         "groupId": "group_daily",
-        "initialBalance": 100.0,
+        "initialBalance": 10000,
         "iconCode": "cash",
         "note": "旅行备用美元",
         "includeInAssets": true,
         "hidden": false,
-        "currencyCode": "USD"
+        "currencyCode": "USD",
+        "cardLast4": "",
+        "cardNumber": "",
+        "cardLast4Follows": false
       },
       {
         "id": "acc_alipay",
@@ -396,11 +542,15 @@
         "name": "支付宝",
         "type": "onlinePayment",
         "groupId": "group_daily",
-        "initialBalance": 1280.0,
+        "initialBalance": 128000,
         "iconCode": "asset:payment_006",
         "note": "日常小额付款",
         "includeInAssets": true,
-        "hidden": false
+        "hidden": false,
+        "currencyCode": "CNY",
+        "cardLast4": "",
+        "cardNumber": "",
+        "cardLast4Follows": false
       },
       {
         "id": "acc_wechat",
@@ -408,11 +558,15 @@
         "name": "微信支付",
         "type": "onlinePayment",
         "groupId": "group_daily",
-        "initialBalance": 860.0,
+        "initialBalance": 86000,
         "iconCode": "asset:payment_004",
         "note": "社交场景付款",
         "includeInAssets": true,
-        "hidden": false
+        "hidden": false,
+        "currencyCode": "CNY",
+        "cardLast4": "",
+        "cardNumber": "",
+        "cardLast4Follows": false
       },
       {
         "id": "acc_credit",
@@ -420,15 +574,16 @@
         "name": "招商信用卡",
         "type": "creditCard",
         "groupId": "group_credit",
-        "initialBalance": -2680.0,
+        "initialBalance": -268000,
         "iconCode": "asset:bank_021",
         "note": "每月 25 日还款",
         "includeInAssets": true,
         "hidden": false,
+        "currencyCode": "CNY",
         "cardLast4": "8321",
         "cardNumber": "6225888812348321",
         "cardLast4Follows": true,
-        "creditLimit": 30000.0,
+        "creditLimit": 3000000,
         "statementDay": 5,
         "dueDay": 25
       },
@@ -438,14 +593,16 @@
         "name": "花呗",
         "type": "creditAccount",
         "groupId": "group_credit",
-        "initialBalance": -560.0,
+        "initialBalance": -56000,
         "iconCode": "asset:credit_002",
         "note": "每月 10 日还款",
         "includeInAssets": true,
         "hidden": false,
+        "currencyCode": "CNY",
         "cardLast4": "",
         "cardNumber": "",
-        "creditLimit": 5000.0,
+        "cardLast4Follows": false,
+        "creditLimit": 500000,
         "statementDay": 1,
         "dueDay": 10
       },
@@ -455,12 +612,14 @@
         "name": "工资储蓄卡",
         "type": "debitCard",
         "groupId": "group_bank",
-        "initialBalance": 12600.0,
+        "initialBalance": 1260000,
         "iconCode": "asset:bank_015",
         "note": "工资和主要转账账户",
         "includeInAssets": true,
         "hidden": false,
+        "currencyCode": "CNY",
         "cardLast4": "6608",
+        "cardNumber": "",
         "cardLast4Follows": false
       },
       {
@@ -469,11 +628,15 @@
         "name": "定期存款",
         "type": "investment",
         "groupId": "group_invest",
-        "initialBalance": 30000.0,
+        "initialBalance": 3000000,
         "iconCode": "savings",
         "note": "计入净资产",
         "includeInAssets": true,
-        "hidden": false
+        "hidden": false,
+        "currencyCode": "CNY",
+        "cardLast4": "",
+        "cardNumber": "",
+        "cardLast4Follows": false
       },
       {
         "id": "acc_fund",
@@ -481,11 +644,15 @@
         "name": "基金账户",
         "type": "investment",
         "groupId": "group_invest",
-        "initialBalance": 18500.0,
+        "initialBalance": 1850000,
         "iconCode": "investment",
         "note": "波动资产测试",
         "includeInAssets": true,
-        "hidden": false
+        "hidden": false,
+        "currencyCode": "CNY",
+        "cardLast4": "",
+        "cardNumber": "",
+        "cardLast4Follows": false
       },
       {
         "id": "acc_cash",
@@ -493,11 +660,15 @@
         "name": "现金钱包",
         "type": "cash",
         "groupId": null,
-        "initialBalance": 620.0,
+        "initialBalance": 62000,
         "iconCode": "cash",
         "note": "未分组账户",
         "includeInAssets": true,
-        "hidden": false
+        "hidden": false,
+        "currencyCode": "CNY",
+        "cardLast4": "",
+        "cardNumber": "",
+        "cardLast4Follows": false
       },
       {
         "id": "acc_gift",
@@ -505,11 +676,15 @@
         "name": "礼品卡",
         "type": "cash",
         "groupId": "group_daily",
-        "initialBalance": 350.0,
+        "initialBalance": 35000,
         "iconCode": "card",
         "note": "不计入净资产，用于测试灰色余额",
         "includeInAssets": false,
-        "hidden": false
+        "hidden": false,
+        "currencyCode": "CNY",
+        "cardLast4": "",
+        "cardNumber": "",
+        "cardLast4Follows": false
       },
       {
         "id": "acc_old",
@@ -517,12 +692,15 @@
         "name": "旧银行卡",
         "type": "debitCard",
         "groupId": "group_bank",
-        "initialBalance": 12.34,
+        "initialBalance": 1234,
         "iconCode": "bank",
         "note": "隐藏账户测试",
         "includeInAssets": true,
         "hidden": true,
-        "cardLast4": "0912"
+        "currencyCode": "CNY",
+        "cardLast4": "0912",
+        "cardNumber": "",
+        "cardLast4Follows": false
       },
       {
         "id": "acc_travel_cash",
@@ -530,11 +708,15 @@
         "name": "旅行现金",
         "type": "cash",
         "groupId": null,
-        "initialBalance": 2000.0,
+        "initialBalance": 200000,
         "iconCode": "cash",
         "note": "旅行账本测试账户",
         "includeInAssets": true,
-        "hidden": false
+        "hidden": false,
+        "currencyCode": "CNY",
+        "cardLast4": "",
+        "cardNumber": "",
+        "cardLast4Follows": false
       },
       {
         "id": "acc_travel_card",
@@ -542,12 +724,15 @@
         "name": "旅行信用卡",
         "type": "creditCard",
         "groupId": null,
-        "initialBalance": -300.0,
+        "initialBalance": -30000,
         "iconCode": "credit",
         "note": "旅行账本信用卡",
         "includeInAssets": true,
         "hidden": false,
-        "cardLast4": "7788"
+        "currencyCode": "CNY",
+        "cardLast4": "7788",
+        "cardNumber": "",
+        "cardLast4Follows": false
       }
     ],
     "accountGroups": [
@@ -578,143 +763,374 @@
     ],
     "categories": [
       {
-        "id": "dining",
+        "id": "category_1796103362406713_0",
+        "bookId": "default",
         "label": "餐饮",
         "type": "expense",
         "iconCode": "dining",
-        "keywords": ["包子", "面条"]
+        "key": "dining",
+        "keywords": [
+          "包子",
+          "面条"
+        ]
       },
       {
-        "id": "transport",
+        "id": "category_1796103362406713_1",
+        "bookId": "default",
         "label": "交通",
         "type": "expense",
-        "iconCode": "transport"
+        "iconCode": "transport",
+        "key": "transport"
       },
       {
-        "id": "shopping",
+        "id": "category_1796103362406713_2",
+        "bookId": "default",
         "label": "购物",
         "type": "expense",
-        "iconCode": "shopping"
+        "iconCode": "shopping",
+        "key": "shopping"
       },
       {
-        "id": "housing",
+        "id": "category_1796103362406713_3",
+        "bookId": "default",
         "label": "居住",
         "type": "expense",
-        "iconCode": "housing"
+        "iconCode": "housing",
+        "key": "housing"
       },
       {
-        "id": "entertainment",
+        "id": "category_1796103362406713_4",
+        "bookId": "default",
         "label": "娱乐",
         "type": "expense",
-        "iconCode": "entertainment"
+        "iconCode": "entertainment",
+        "key": "entertainment"
       },
       {
-        "id": "medical",
+        "id": "category_1796103362406713_5",
+        "bookId": "default",
         "label": "医疗",
         "type": "expense",
-        "iconCode": "medical"
+        "iconCode": "medical",
+        "key": "medical"
       },
       {
-        "id": "coffee",
+        "id": "category_1796103362406713_6",
+        "bookId": "default",
         "label": "咖啡",
         "type": "expense",
         "iconCode": "dining",
-        "parentId": "dining"
+        "parentId": "category_1796103362406713_0"
       },
       {
-        "id": "pet",
+        "id": "category_1796103362406713_7",
+        "bookId": "default",
         "label": "宠物",
         "type": "expense",
         "iconCode": "category"
       },
       {
-        "id": "travel",
+        "id": "category_1796103362406713_8",
+        "bookId": "default",
         "label": "旅行",
         "type": "expense",
         "iconCode": "transport",
-        "parentId": "transport"
+        "parentId": "category_1796103362406713_1"
       },
       {
-        "id": "balance_adjust_expense",
+        "id": "category_1796103362406713_9",
+        "bookId": "default",
         "label": "余额调整",
         "type": "expense",
-        "iconCode": "adjust"
+        "iconCode": "adjust",
+        "key": "balance_adjust_expense"
       },
       {
-        "id": "salary",
+        "id": "category_1796103362406713_10",
+        "bookId": "default",
         "label": "工资",
         "type": "income",
-        "iconCode": "salary"
+        "iconCode": "salary",
+        "key": "salary"
       },
       {
-        "id": "living",
+        "id": "category_1796103362406713_11",
+        "bookId": "default",
         "label": "生活费",
         "type": "income",
-        "iconCode": "savings"
+        "iconCode": "savings",
+        "key": "living"
       },
       {
-        "id": "interest",
+        "id": "category_1796103362406713_12",
+        "bookId": "default",
         "label": "利息",
         "type": "income",
-        "iconCode": "interest"
+        "iconCode": "interest",
+        "key": "interest"
       },
       {
-        "id": "investment",
+        "id": "category_1796103362406713_13",
+        "bookId": "default",
         "label": "投资",
         "type": "income",
-        "iconCode": "investment"
+        "iconCode": "investment",
+        "key": "investment"
       },
       {
-        "id": "bonus",
+        "id": "category_1796103362406713_14",
+        "bookId": "default",
         "label": "奖金",
         "type": "income",
-        "iconCode": "bonus"
+        "iconCode": "bonus",
+        "key": "bonus"
       },
       {
-        "id": "part_time",
+        "id": "category_1796103362406713_15",
+        "bookId": "default",
         "label": "兼职",
         "type": "income",
-        "iconCode": "work"
+        "iconCode": "work",
+        "key": "part_time"
       },
       {
-        "id": "reimbursement",
+        "id": "category_1796103362406713_16",
+        "bookId": "default",
         "label": "报销",
         "type": "income",
         "iconCode": "work"
       },
       {
-        "id": "balance_adjust_income",
+        "id": "category_1796103362406713_17",
+        "bookId": "default",
         "label": "余额调整",
         "type": "income",
-        "iconCode": "adjust"
+        "iconCode": "adjust",
+        "key": "balance_adjust_income"
       },
       {
-        "id": "transfer_out",
+        "id": "category_1796103362406713_18",
+        "bookId": "default",
         "label": "转出",
         "type": "transfer",
-        "iconCode": "transfer_out"
+        "iconCode": "transfer_out",
+        "key": "transfer_out"
       },
       {
-        "id": "transfer_in",
+        "id": "category_1796103362406713_19",
+        "bookId": "default",
         "label": "转入",
         "type": "transfer",
-        "iconCode": "transfer_in"
+        "iconCode": "transfer_in",
+        "key": "transfer_in"
       },
       {
-        "id": "repayment",
+        "id": "category_1796103362406713_20",
+        "bookId": "default",
         "label": "还款",
         "type": "transfer",
-        "iconCode": "repayment"
+        "iconCode": "repayment",
+        "key": "repayment"
+      },
+      {
+        "id": "category_1796103362406713_21",
+        "bookId": "book_travel",
+        "label": "餐饮",
+        "type": "expense",
+        "iconCode": "dining",
+        "key": "dining",
+        "keywords": [
+          "包子",
+          "面条"
+        ]
+      },
+      {
+        "id": "category_1796103362406713_22",
+        "bookId": "book_travel",
+        "label": "交通",
+        "type": "expense",
+        "iconCode": "transport",
+        "key": "transport"
+      },
+      {
+        "id": "category_1796103362406713_23",
+        "bookId": "book_travel",
+        "label": "购物",
+        "type": "expense",
+        "iconCode": "shopping",
+        "key": "shopping"
+      },
+      {
+        "id": "category_1796103362406713_24",
+        "bookId": "book_travel",
+        "label": "居住",
+        "type": "expense",
+        "iconCode": "housing",
+        "key": "housing"
+      },
+      {
+        "id": "category_1796103362406713_25",
+        "bookId": "book_travel",
+        "label": "娱乐",
+        "type": "expense",
+        "iconCode": "entertainment",
+        "key": "entertainment"
+      },
+      {
+        "id": "category_1796103362406713_26",
+        "bookId": "book_travel",
+        "label": "医疗",
+        "type": "expense",
+        "iconCode": "medical",
+        "key": "medical"
+      },
+      {
+        "id": "category_1796103362406713_27",
+        "bookId": "book_travel",
+        "label": "咖啡",
+        "type": "expense",
+        "iconCode": "dining",
+        "parentId": "category_1796103362406713_21"
+      },
+      {
+        "id": "category_1796103362406713_28",
+        "bookId": "book_travel",
+        "label": "宠物",
+        "type": "expense",
+        "iconCode": "category"
+      },
+      {
+        "id": "category_1796103362406713_29",
+        "bookId": "book_travel",
+        "label": "旅行",
+        "type": "expense",
+        "iconCode": "transport",
+        "parentId": "category_1796103362406713_22"
+      },
+      {
+        "id": "category_1796103362406713_30",
+        "bookId": "book_travel",
+        "label": "余额调整",
+        "type": "expense",
+        "iconCode": "adjust",
+        "key": "balance_adjust_expense"
+      },
+      {
+        "id": "category_1796103362406713_31",
+        "bookId": "book_travel",
+        "label": "工资",
+        "type": "income",
+        "iconCode": "salary",
+        "key": "salary"
+      },
+      {
+        "id": "category_1796103362406713_32",
+        "bookId": "book_travel",
+        "label": "生活费",
+        "type": "income",
+        "iconCode": "savings",
+        "key": "living"
+      },
+      {
+        "id": "category_1796103362406713_33",
+        "bookId": "book_travel",
+        "label": "利息",
+        "type": "income",
+        "iconCode": "interest",
+        "key": "interest"
+      },
+      {
+        "id": "category_1796103362406713_34",
+        "bookId": "book_travel",
+        "label": "投资",
+        "type": "income",
+        "iconCode": "investment",
+        "key": "investment"
+      },
+      {
+        "id": "category_1796103362406713_35",
+        "bookId": "book_travel",
+        "label": "奖金",
+        "type": "income",
+        "iconCode": "bonus",
+        "key": "bonus"
+      },
+      {
+        "id": "category_1796103362406713_36",
+        "bookId": "book_travel",
+        "label": "兼职",
+        "type": "income",
+        "iconCode": "work",
+        "key": "part_time"
+      },
+      {
+        "id": "category_1796103362406713_37",
+        "bookId": "book_travel",
+        "label": "报销",
+        "type": "income",
+        "iconCode": "work"
+      },
+      {
+        "id": "category_1796103362406713_38",
+        "bookId": "book_travel",
+        "label": "余额调整",
+        "type": "income",
+        "iconCode": "adjust",
+        "key": "balance_adjust_income"
+      },
+      {
+        "id": "category_1796103362406713_39",
+        "bookId": "book_travel",
+        "label": "转出",
+        "type": "transfer",
+        "iconCode": "transfer_out",
+        "key": "transfer_out"
+      },
+      {
+        "id": "category_1796103362406713_40",
+        "bookId": "book_travel",
+        "label": "转入",
+        "type": "transfer",
+        "iconCode": "transfer_in",
+        "key": "transfer_in"
+      },
+      {
+        "id": "category_1796103362406713_41",
+        "bookId": "book_travel",
+        "label": "还款",
+        "type": "transfer",
+        "iconCode": "repayment",
+        "key": "repayment"
       }
     ],
     "tags": [
-      { "id": "tag_work_meal", "label": "工作餐" },
-      { "id": "tag_reimbursable", "label": "可报销" }
+      {
+        "id": "tag_1796103362406713_42",
+        "bookId": "default",
+        "label": "工作餐"
+      },
+      {
+        "id": "tag_1796103362406713_43",
+        "bookId": "default",
+        "label": "可报销"
+      },
+      {
+        "id": "tag_1796103362406713_44",
+        "bookId": "book_travel",
+        "label": "工作餐"
+      },
+      {
+        "id": "tag_1796103362406713_45",
+        "bookId": "book_travel",
+        "label": "可报销"
+      }
     ],
     "attachments": [
       {
         "id": "att_sample_1",
         "entryId": "entry_20260703_001",
+        "mimeType": "image/jpeg",
+        "byteSize": 0,
         "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC"
       }
     ],
@@ -723,18 +1139,18 @@
         "id": "recur_rent",
         "bookId": "default",
         "type": "expense",
-        "amount": 2600.0,
+        "amount": 260000,
         "currencyCode": "CNY",
-        "accountAmount": 2600.0,
-        "baseAmount": 2600.0,
+        "accountAmount": 260000,
+        "baseAmount": 260000,
         "ratePolicy": "fixedAmounts",
-        "categoryId": "housing",
+        "categoryId": "category_1796103362406713_3",
         "accountId": "acc_debit",
         "toAccountId": null,
         "note": "房租",
         "frequency": "monthly",
-        "startDate": "2026-01-01T00:00:00.000",
-        "nextRunDate": "2026-08-01T00:00:00.000",
+        "startDate": "2026-01-01",
+        "nextRunDate": "2026-08-01",
         "active": true
       }
     ],
@@ -752,25 +1168,25 @@
       }
     ],
     "monthlyBudgets": {
-      "default:default": 6000.0,
-      "default:2026-05": 5200.0,
-      "default:2026-06": 5600.0,
-      "default:2026-07": 6200.0
+      "default:default": 600000,
+      "default:2026-05": 520000,
+      "default:2026-06": 560000,
+      "default:2026-07": 620000
     },
     "categoryBudgets": {
-      "default:default:dining": 1100.0,
-      "default:default:shopping": 850.0,
-      "default:2026-07:dining": 1200.0,
-      "default:2026-07:shopping": 900.0,
-      "default:2026-07:transport": 350.0,
-      "default:2026-07:coffee": 260.0,
-      "default:2026-07:pet": 500.0,
-      "default:2026-06:dining": 1000.0,
-      "default:2026-06:shopping": 800.0,
-      "default:2026-06:transport": 300.0
+      "default:default:category_1796103362406713_0": 110000,
+      "default:default:category_1796103362406713_2": 85000,
+      "default:2026-07:category_1796103362406713_0": 120000,
+      "default:2026-07:category_1796103362406713_2": 90000,
+      "default:2026-07:category_1796103362406713_1": 35000,
+      "default:2026-07:category_1796103362406713_6": 26000,
+      "default:2026-07:category_1796103362406713_7": 50000,
+      "default:2026-06:category_1796103362406713_0": 100000,
+      "default:2026-06:category_1796103362406713_2": 80000,
+      "default:2026-06:category_1796103362406713_1": 30000
     },
     "dailyBudgets": {
-      "default": 200.0
+      "default": 20000
     },
     "budgetCycleStartDays": {
       "default": 22
@@ -785,6 +1201,10 @@
       "occupation": "产品设计师"
     },
     "themePreference": "system",
+    "themeColor": {
+      "mode": "defaultColor",
+      "color": 4281626331
+    },
     "assetCoverUrl": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80",
     "hapticsEnabled": true,
     "assetAccountViewMode": "type",
@@ -842,7 +1262,7 @@
     ],
     "reportPanels": [
       {
-        "id": "category_ring",
+        "id": "summary",
         "enabled": true
       },
       {
@@ -850,15 +1270,55 @@
         "enabled": true
       },
       {
-        "id": "category_rank",
+        "id": "category_stats",
+        "enabled": true
+      },
+      {
+        "id": "ranking",
         "enabled": true
       },
       {
         "id": "daily_trend",
         "enabled": false
+      }
+    ],
+    "reportDailyPanels": [
+      {
+        "id": "recent_daily",
+        "enabled": true
       },
       {
-        "id": "monthly_structure",
+        "id": "asset_summary",
+        "enabled": true
+      },
+      {
+        "id": "category_share",
+        "enabled": true
+      },
+      {
+        "id": "ranking",
+        "enabled": true
+      }
+    ],
+    "reportYearlyPanels": [
+      {
+        "id": "year_summary",
+        "enabled": true
+      },
+      {
+        "id": "year_trend",
+        "enabled": true
+      },
+      {
+        "id": "year_heatmap",
+        "enabled": true
+      },
+      {
+        "id": "category_share",
+        "enabled": true
+      },
+      {
+        "id": "ranking",
         "enabled": true
       }
     ],

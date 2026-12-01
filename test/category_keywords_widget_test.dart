@@ -152,7 +152,7 @@ void main() {
     await tester.tap(find.byKey(const Key('save_entry_button')));
     await tester.pumpAndSettle();
     expect(controller.entries.single.categoryId, 'dining');
-    expect(controller.entries.single.amount, 3);
+    expect(controller.entries.single.amount, 300);
     await open();
     expect(
       find.byKey(const Key('entry_category_selected_dining')),
@@ -164,7 +164,7 @@ void main() {
     expect(controller.entries, hasLength(2));
     expect(
       controller.entries.every(
-        (e) => e.categoryId == 'dining' && e.amount == 3,
+        (e) => e.categoryId == 'dining' && e.amount == 300,
       ),
       isTrue,
     );
@@ -177,7 +177,7 @@ void main() {
       VeriFinScope(
         controller: controller,
         child: zhMaterialApp(
-          home: const EntryDetailPage(initialAmount: 3, initialNote: '包子'),
+          home: const EntryDetailPage(initialAmount: 300, initialNote: '包子'),
         ),
       ),
     );
@@ -216,7 +216,7 @@ void main() {
       VeriFinScope(
         controller: controller,
         child: zhMaterialApp(
-          home: const EntryDetailPage(initialAmount: 3, initialNote: '包子'),
+          home: const EntryDetailPage(initialAmount: 300, initialNote: '包子'),
         ),
       ),
     );
@@ -237,7 +237,7 @@ void main() {
               id: 'draft',
               bookId: controller.activeBook.id,
               type: EntryType.expense,
-              amount: 3,
+              amount: 300,
               categoryId: 'dining',
               accountId: '',
               note: '包子',
@@ -262,10 +262,10 @@ void main() {
         controller: controller,
         child: zhMaterialApp(
           home: EntryDetailPage(
-            initialAmount: 3,
+            initialAmount: 300,
             initialDraft: AiEntryDraft(
               type: EntryType.expense,
-              amount: 3,
+              amount: 300,
               currencyCode: 'CNY',
               categoryId: 'dining',
               accountId: '',

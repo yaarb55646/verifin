@@ -126,6 +126,86 @@ void main() {
     restored.dispose();
   });
 
+  test('旧个人v4备份恢复后金额、关键词与面板可按v6再次往返', () async {
+    final controller = await makeController();
+    addTearDown(controller.dispose);
+    await controller.importDataJson(
+      jsonEncode({
+        'app': 'verifin',
+        'version': 4,
+        'data': {
+          'ledgerBooks': [
+            {
+              'id': 'default',
+              'name': '个人账本',
+              'isDefault': true,
+              'createdAt': '2026-01-01T00:00:00.000',
+              'baseCurrencyCode': 'CNY',
+              'currencySetupStatus': 'confirmed',
+            },
+          ],
+          'activeBookId': 'default',
+          'categories': [
+            {
+              'id': 'dining',
+              'bookId': 'default',
+              'key': 'dining',
+              'label': '餐饮',
+              'type': 'expense',
+              'iconCode': 'dining',
+              'keywords': ['包子'],
+            },
+          ],
+          'entries': [
+            {
+              'id': 'old',
+              'bookId': 'default',
+              'type': 'expense',
+              'amount': 10.25,
+              'baseAmount': 10.25,
+              'currencyCode': 'CNY',
+              'categoryId': 'dining',
+              'accountId': '',
+              'note': '包子',
+              'occurredAt': '2026-11-30T23:45:12.000',
+            },
+          ],
+          'monthlyBudgets': {'default:2026-11': 25.75},
+          'reportPanels': [
+            {'id': 'category_share', 'enabled': false},
+          ],
+        },
+      }),
+    );
+    expect(controller.entries.single.amount, 1025);
+    expect(
+      controller.entries.single.occurredAt,
+      DateTime(2026, 11, 30, 23, 45, 12),
+    );
+    expect(controller.categoryById('dining').keywords, ['包子']);
+    expect(controller.monthlyBudget(DateTime(2026, 11)), 2575);
+    expect(
+      controller.enabledPanelIds(PanelPageKind.reportsMonthly),
+      isNot(contains('category_stats')),
+    );
+    final exported = controller.exportDataJson();
+    expect((jsonDecode(exported) as Map)['version'], 6);
+    final restored = await makeController();
+    addTearDown(restored.dispose);
+    await restored.importDataJson(exported);
+    expect(restored.entries.single.amount, 1025);
+    expect(
+      restored.entries.single.occurredAt,
+      DateTime(2026, 11, 30, 23, 45, 12),
+    );
+    expect(restored.categoryById('dining').keywords, ['包子']);
+    expect(restored.monthlyBudget(DateTime(2026, 11)), 2575);
+    expect(
+      restored.enabledPanelIds(PanelPageKind.reportsMonthly),
+      isNot(contains('category_stats')),
+    );
+  });
+
   test('新账本默认无规则，同词允许在不同账本绑定且整表保存不丢其它账本', () async {
     final controller = await makeController();
     final firstBook = controller.activeBook.id;

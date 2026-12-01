@@ -68,8 +68,9 @@ String _normalizeDigits(String raw) {
   return buffer.toString();
 }
 
-/// 解析一行文字。永不抛异常。
-QuickEntryParse parseQuickEntryText(String raw) {
+/// 解析一行文字；无法识别时保留备注。算式按输入币种的 [decimalPlaces] 求值，
+/// 默认两位；有效范围与 evaluateAmountExpression 相同（0–12）。
+QuickEntryParse parseQuickEntryText(String raw, {int decimalPlaces = 2}) {
   // 先归一全角数字，再吞掉数字间的千分位逗号（`1,200` → `1200`）。后续所有匹配都在
   // 这个规范串上进行——否则 `1,200元` 会被裸数字规则拆成 `200`。
   final normalized = _normalizeDigits(
@@ -108,9 +109,15 @@ QuickEntryParse parseQuickEntryText(String raw) {
   // 优先级 3：整段就是一个算式（如「500+800」）。只在文字里没有其它汉字时尝试，
   // 避免把「打车 12-5」这类备注里的连字符误当算式。
   if (!_containsLetterOrIdeograph(normalized)) {
-    final evaluated = evaluateAmountExpression(normalized);
-    if (evaluated != null && evaluated > 0) {
-      return QuickEntryParse(amount: evaluated, note: '');
+    final evaluated = evaluateAmountExpression(
+      normalized,
+      decimalPlaces: decimalPlaces,
+    );
+    if (evaluated != null) {
+      // 已成功求值就不能再把末尾操作数认作金额；例如 JPY 的 1÷3 舍入为 0。
+      return evaluated > 0
+          ? QuickEntryParse(amount: evaluated, note: '')
+          : QuickEntryParse(amount: null, note: normalized);
     }
   }
 

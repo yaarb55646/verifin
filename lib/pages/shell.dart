@@ -588,14 +588,10 @@ class _VeriFinShellState extends State<VeriFinShell> {
     BuildContext context,
     VeriFinController controller,
   ) async {
-    final defaultAccount = controller.defaultAccountId == null
-        ? null
-        : controller.accounts
-              .where((account) => account.id == controller.defaultAccountId)
-              .firstOrNull;
+    final defaultAccount = quickEntryAccount(controller);
     final inputCurrencyCode =
         defaultAccount?.currencyCode ?? controller.activeBook.baseCurrencyCode;
-    final amount = await showNumberPadSheet(
+    final amount = await showAmountPadSheet(
       context,
       title: AppLocalizations.of(context).quickEntry,
       showTitle: false,
@@ -613,7 +609,7 @@ class _VeriFinShellState extends State<VeriFinShell> {
   Future<void> _pushEntryDetail(
     BuildContext context,
     VeriFinController controller, {
-    required double? amount,
+    required int? amount,
     String? note,
   }) async {
     await Navigator.of(context).push<void>(
@@ -621,7 +617,7 @@ class _VeriFinShellState extends State<VeriFinShell> {
         builder: (context) => EntryDetailPage(
           initialAmount: amount ?? 0,
           // 未设默认账户时为 null，记账页回落到首个账户（沿用原行为）。
-          initialAccountId: controller.defaultAccountId,
+          initialAccountId: quickEntryAccount(controller)?.id,
           initialNote: note,
         ),
       ),

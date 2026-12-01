@@ -49,7 +49,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # 上游 CI 的格式门禁：确保提交能被上游接受，也避免个人分支悄悄跑偏。
+      # 个人按需构建保留完整检查；上游常规 PR/main CI 已移除。
       - name: Check formatting
         if: ${{ inputs.run_checks }}
         run: dart format --output=none --set-exit-if-changed .

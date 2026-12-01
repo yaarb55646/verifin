@@ -22,13 +22,13 @@
 - **一句话记账**：手动记账入口先走文字输入，数字键盘保留为切换入口（`QuickTextEntryResult` / `quickTextEntryUseNumberPad`）。
 - **子分类常驻面板**：分类选择器下方的内联子分类区，含内联新建与图标选择。
 - **看板分类占比**：日常和年度保留个人占比卡及日常排行；月度采用上游分类统计（前 5 / 全部），旧月度面板开关和排序兼容迁移。
-- **自定义记账关键词**：分类级关键词参与一句话记账的真实子分类匹配，分类表新增 `keywords` 列（schema v20）。
+- **自定义记账关键词**：分类级关键词参与一句话记账的真实子分类匹配，分类表保留 `keywords` 列（个人 v20 引入，当前 schema v22）。
 
 ## 产品原则
 
 - **本地优先、数据自主**：无账号、无自有服务端、无广告、无联网遥测。权威账目数据存于用户设备；只有用户主动启用的导出、WebDAV 备份或 AI 功能才会对外传输相应数据，WebDAV 不是账号云同步。
 - **隐私优先**：AI 使用用户自己配置的 OpenAI 兼容端点。AI 记账只生成草稿，必须经用户确认后落账；AI 查询工具全部只读，绝不提供写数据能力。
-- **不做监听类自动记账**：不注册通知监听、无障碍或短信监听。截图在端上 OCR，原图不上传；分享或 Intent 入口也只能生成待确认草稿。
+- **不做监听类自动记账**：不注册通知监听、无障碍或短信监听。图片识账只在你主动选择/分享图片时，把图片发送到你配置的 OpenAI 兼容端点；分享或 Intent 入口也只能生成待确认草稿。
 - **Android 能力必须真实可用**：测试 stub 不能被当作生产实现。本地存储、图片、文件、通知、生物识别、安装包、桌面小组件或系统入口都要核对 Android 权限、持久化、进程重启和生命周期行为。
 
 ## Project Structure
@@ -57,7 +57,7 @@ integration_test/             # 设备侧冒烟与帧耗时采样（不进 CI）
 scripts/                      # Dart 任务脚本（doctor/publish/prune/clean/widget_previews）
 docs/                         # 当前事实：产品、设计、开发文档与测试样例
 .agents/notes/                # 设计与决策记录（为什么这么定、否掉了什么）
-.agents/skills/               # 固化流程（release：合并→发版→等 CI→汇报）
+.agents/skills/               # 固化流程（release：合并→发版→发版构建→汇报）
 third_party/                  # 本地 vendor 源码（jdenticon_dart、liquid_glass_widgets）
 ```
 
@@ -89,7 +89,7 @@ third_party/                  # 本地 vendor 源码（jdenticon_dart、liquid_g
 - `docs/design/ui-guidelines.md`：页面骨架、交互、图表和视觉规范；新增根导航样式前先读「根导航」小节及其契约测试清单。
 - `docs/dev/tech-decisions.md`：数据口径、备份范围和关键技术取舍；判断当前实现仍以源码、测试与工作流为准。
 - `.agents/notes/`：设计稿、技术选型与被否决方案的**来龙去脉**；不是当前事实，规则见 `.agents/notes/README.md`。
-- `.agents/skills/release/SKILL.md`：**发版的可执行步骤**（合并、清理分支、发版、等 CI、处置失败、汇报）。
+- `.agents/skills/release/SKILL.md`：**发版的可执行步骤**（合并、清理分支、发版、发版构建、处置失败、汇报）。
 - `.agents/skills/merge-pr/SKILL.md`：合并 PR 的可执行流程（状态判定、合并、回滚）。
 - `.agents/CONVENTIONS.md`：跨项目共用的体系约定（分支合并、依赖更新、文档分层、授权边界）。
 - `docs/dev/known-limitations.md`：已接受的限制、技术债及触发整改的阈值。
@@ -136,6 +136,8 @@ third_party/                  # 本地 vendor 源码（jdenticon_dart、liquid_g
 - 金额颜色只用 `colorForType` / `accountBalanceColor`；金额文本只用 `formatAmount` / `formatSignedAmount` / `formatCompactAmount` 等现有 helper。金额为零必须是中性色 `0`，不能显示 `-0`。
 - 日期和月份使用 l10n 的 `dateMonthDay` / `yearMonth` 等格式，不能手拼用户可见日期字符串。
 - **日历日算术禁止裸用绝对时长**：相隔天数用 `calendarDaysBetween`，推前/推后 N 天用 `addCalendarDays`。不要用 `difference().inDays` 或 `add(Duration(days: n))` 表达日历日；夏令时地区一天可能是 23/25 小时，这类 bug 在 UTC/中国时区 CI 中不会显现。秒、小时等真实时间间隔仍使用 `Duration`。
+- **用户选定的日历日必须存日历日键**：交易发生日、退款到账日、周期规则的起算/下次执行日在 SQLite 与备份里只存 `yyyy-MM-dd` 文本（交易另存当日秒偏移 `occurred_time`），模型中的 `occurredAt`/`settledAt` 是**本地墙钟** `DateTime`，不是绝对瞬间。不要再给这些字段存 epoch 毫秒、按 UTC 解释或从别处现算日期；需要持久化新的「哪一天」字段时一律走 `calendarDateKey`/`parseCalendarDateKey` 与迁移段。
+- **金额一律用整数 minor unit**：模型字段、SQLite、备份 JSON、余额与统计计算中的金额都是 `int`（CNY/USD 分、JPY 元、KWD 厘），`double` 只允许用于汇率、百分比、比例等**非金额数量**，以及用户输入/图表坐标等展示边界。主单位↔minor unit 换算一律走 `lib/app/money.dart`（`minorUnitsFromMajor` / `majorUnitsFromMinor` / `tryParseMinorUnits` / `proratedMinorUnits`），不要再写 `normalizeCurrencyAmount` 式的浮点归一化或手写四舍五入。
 
 ### 自动保存与显式提交
 
@@ -184,10 +186,10 @@ third_party/                  # 本地 vendor 源码（jdenticon_dart、liquid_g
 
 ### AI 与 Android
 
-- AI 记账与截图/分享识账只产 `EntryDetailPage` 草稿，不得静默写账。截图原图留在设备，OCR 临时文件识别后删除；只有识别文本会发送到用户配置的端点。
+- AI 记账与图片/分享识账只产 `EntryDetailPage` 草稿，不得静默写账。图片识账会把用户主动选择的图片（压缩后）发送到其配置的视觉模型；图片不落库、不写临时文件，除非用户手动添加为附件。AI 设置页的视觉能力状态来自现有能力探测缓存。
 - AI 查询工具输入 `AiToolContext` 快照，保持只读纯函数，不访问 Controller。新增工具要在 `buildAiQueryTools()` 注册，覆盖正常与非法参数测试，并同步 `docs/dev/ai-tools.md`。
 - 新增原生能力放入 `platform_bridge.dart` 已有领域 Bridge，统一由单一 MethodChannel 处理器分发，不另挂互相覆盖的 handler。
-- 通知、小组件、SAF、分享 Activity、应用更新等必须验证冷启动、前后台切换、进程被杀、重启/升级、Android 权限和 Doze 行为。涉及反射或 ML Kit 时必须验证 release/R8 构建；debug 正常不能替代。
+- 通知、小组件、SAF、分享 Activity、应用更新等必须验证冷启动、前后台切换、进程被杀、重启/升级、Android 权限和 Doze 行为。涉及反射或原生插件时必须验证 release/R8 构建；debug 正常不能替代。
 - data URL 图片使用内存图片渲染，不使用 `Image.network`。
 - Android 明确禁用系统 Auto Backup；外部分享图片必须分块读取并在累计超过 25 MB 时立即停止，禁止先完整 `readBytes()` 再检查大小。
 
@@ -197,7 +199,7 @@ third_party/                  # 本地 vendor 源码（jdenticon_dart、liquid_g
 - Widget 测试覆盖用户可见行为：渲染、点击、导航、表单校验、空态、错误反馈和持久化结果；纯计算覆盖边界、空输入、时区/日期和非法参数。
 - SQLite 相关改动要运行 repository、controller persistence、migration matrix、model roundtrip 和 repository contract 测试；不要只依赖内存仓储。
 - 修复 bug 必须补能在修复前失败的回归测试。导入 parser 使用真实 fixture，避免只测手工构造的理想输入。
-- 功能改动完成后至少运行 `flutter analyze` 和 `flutter test`。Android/OCR/通知/文件/权限/R8 改动还要说明所需的 CI release APK 真机验收项。
+- 功能改动完成后至少运行 `flutter analyze` 和 `flutter test`。Android/图片/AI/通知/文件/权限/R8 改动还要说明所需的 CI release APK 真机验收项。
 
 ## Build Commands
 
@@ -227,13 +229,13 @@ dart run scripts/widget_previews.dart
 
 ### CI 与发版
 
-- `.github/workflows/ci.yml` 在 PR 上执行格式检查、analyze 和测试，push 到 `main` 时另执行 `github` flavor debug APK 编译门禁；该 APK 不是交付物。个人 `mine` push 不触发此工作流，验收使用手动 `mine-build.yml`。
+- 上游已移除常规 `ci.yml`：PR 与 push 到 `main` 不运行 CI，格式、analyze、全量测试必须在提交前本地完成。个人 `mine` push 同样不自动构建；验收使用手动 `mine-build.yml` 并保持 `run_checks` 开启。
 - `.github/workflows/flutter.yml` 只在推送 `vX.Y.Z` 标签时触发发布构建：
   - GitHub 自分发：arm64-v8a APK，`--flavor github --split-per-abi`；必须保持 `force-version-code-ignoring-abi=true`，否则 ABI 版本号偏移会破坏 GitHub / Play 渠道间的覆盖升级。
   - Google Play：AAB，`--flavor play --dart-define=UPDATE_CHECK=false`。
-- 两种 release 都开启 R8 代码压缩与资源裁剪。新增依赖若使用反射，必须同步检查 `android/app/proguard-rules.pro`；OCR、通知等问题可能只在 release/R8 下暴露。
+- 两种 release 都开启 R8 代码压缩与资源裁剪。新增依赖若使用反射，必须同步检查 `android/app/proguard-rules.pro`；图片选择、通知等问题可能只在 release/R8 下暴露。
 - `play` flavor 移除 `USE_EXACT_ALARM`，保留可申请的 `SCHEDULE_EXACT_ALARM` 并在无授权时回退；检查更新入口通过 `kUpdateCheckEnabled` 隐藏（GitHub flavor 保留：只查询版本并跳转 Release 页面，应用内不下载、不安装 APK，不申请安装未知应用权限）。渠道差异放在 flavor Manifest 或构建开关中表达。
-- CI 创建 GitHub **预发布**且不标记 Latest；真机验收通过后再由维护者手动提升为正式版。Release 使用项目内稳定 keystore；不要替换、重生成或泄露签名材料。
+- 发版构建创建 GitHub **预发布**且不标记 Latest；真机验收通过后再由维护者手动提升为正式版。Release 使用项目内稳定 keystore；不要替换、重生成或泄露签名材料。
 - `.github/workflows/telegram-release.yml` 在预发布提升为正式版（`release: released`）或手动触发时，把版本公告发到 Telegram 社区群：bot token 存 `TELEGRAM_BOT_TOKEN`（secret），目标群与话题存 `TELEGRAM_CHAT_ID` / `TELEGRAM_THREAD_ID`（repository variables，缺省 `@verifin_app` 与群的默认话题）。凭证缺失时只打印 notice 并跳过，不让门禁变红。
 
 **发版必须得到用户明确授权。** 打标签会推送远端并触发 CI，不能自行执行。实际顺序如下：
@@ -278,10 +280,10 @@ dart run scripts/widget_previews.dart
 
 ## 合并与依赖更新
 
-- 上游 `main` 的维护者流程要求 PR 和必需检查，并使用 **merge commit**。个人 fork 的 `main` 仅作镜像，个人开发在 `mine`；同步上游使用 merge 保留个人历史，提交、推送和发布分别取得授权。
+- 上游 `main` 的维护者流程要求 PR，本地完成必需检查，并使用 **merge commit**。个人 fork 的 `main` 仅作镜像，个人开发在 `mine`；同步上游使用 merge 保留个人历史，提交、推送和发布分别取得授权。
 - 合并前确认 `mergeStateStatus=CLEAN` 且 `mergeable`，不要凭"看起来绿了"判断。
 - 依赖 PR（dependabot）只应改 `.github/workflows/*`、`pubspec.yaml`、`pubspec.lock`；动了别的就停下问。
-- 大版本跳跃合并后必须确认 `main` 的 CI：PR 上不构建安装包，只有 `main` 会真正打包。
+- 大版本跳跃（如 GitHub Actions、Flutter、AGP）合并后不跑远端 CI：发版前必须本地通过 `flutter analyze` / `flutter test`，并在发版构建时确认真机能打包。
 - 合坏了用 `git revert -m 1 <merge-sha>` 开 PR 回滚；不 force push、不 reset 远端。
 - 步骤见 `.agents/skills/merge-pr/SKILL.md`；授权边界见 `.agents/CONVENTIONS.md`。
 
@@ -303,10 +305,11 @@ dart run scripts/widget_previews.dart
 - Never 复制内联弹窗/确认框脚手架，或裸写 `showModalBottomSheet`；用 `sheets.dart` / `entry_sheets.dart` 的 helper。
 - Never 硬编码 `Color(0x...)`、魔法圆角或语义色常量；用 `veri*` 令牌和 `veriSemantic` / `veriSemanticFor`。
 - Never 手拼金额或用户可见日期；用现有格式化 helper。Never 用 `difference().inDays` / `add(Duration(days: n))` 表达日历日。
+- Never 用 `double`/SQLite `REAL` 存金额或做金额加减；Never 绕过 `lib/app/money.dart` 手写金额四舍五入与主单位换算。
 - Never 在渲染路径执行 I/O、解析、全量排序/过滤或创建大对象；Never 给可重排/可删除列表用 index 当 key。
 - Never 用 `print` / `debugPrint` 作为生产日志，Never 空 `catch (_) {}`；`await` 后使用 `BuildContext` 前必须有 mounted 守卫。
 - Never 手改生成的 `app_localizations*.dart`；文案改动只写 ARB。
-- Never 对 data URL 图片使用 `Image.network`；Never 先完整 `readBytes()` 再检查分享图片大小（>25 MB 必须立即停止）。
+- Never 对 data URL 图片使用 `Image.network`；Never 先完整 `readBytes()` 再检查分享图片大小（>25 MB 必须立即停止）。Never 把用户图片、data URL 或 API Key 写进日志；Never 让图片识账绕过用户确认直接落账。
 - Never 注册通知监听、无障碍或短信监听；Never 让 AI 静默写账或给查询工具写数据能力。
 - Never 在业务代码直接调用 `HapticFeedback`（统一走 `VeriHaptics`），Never 让组件接收 `hapticsEnabled` 参数；Never 给自动保存、列表行点击、页面转场或滚动加触感。
 - Never 把测试 stub/内存仓储当作生产实现；真实存储、图片、文件能力必须在 Android 上落地。

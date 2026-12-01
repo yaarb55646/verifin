@@ -162,6 +162,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDelete => 'Delete';
 
   @override
+  String get commonExpand => 'Expand';
+
+  @override
+  String get commonCollapse => 'Collapse';
+
+  @override
   String get commonBack => 'Back';
 
   @override
@@ -1340,6 +1346,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attachFromGallery => 'Choose from gallery';
 
   @override
+  String get attachFromGalleryHint => 'Select multiple at once';
+
+  @override
+  String get attachAdding => 'Adding images…';
+
+  @override
+  String attachAddingProgress(int done, int total) {
+    return 'Adding images $done/$total';
+  }
+
+  @override
+  String attachBatchPartial(int added, int failed) {
+    return 'Added $added; $failed couldn\'t be read';
+  }
+
+  @override
+  String get attachBatchAllFailed =>
+      'Couldn\'t read the selected images. Try another batch.';
+
+  @override
+  String get attachPickFailed => 'Couldn\'t add the images. Try again.';
+
+  @override
   String get attachTitle => 'Attachments';
 
   @override
@@ -1506,6 +1535,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortAmountAsc => 'Amount, low to high';
 
   @override
+  String get sortGroupingByDate => 'Group by date';
+
+  @override
+  String get sortGroupingNone => 'No grouping';
+
+  @override
+  String get sortAndGroupingTitle => 'Sort and group';
+
+  @override
   String selectedCount(int count) {
     return '$count selected';
   }
@@ -1541,9 +1579,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterTimeTitle => 'Filter by time';
-
-  @override
-  String get sortTitle => 'Sort order';
 
   @override
   String get filterAccountTitle => 'Filter by account';
@@ -3465,29 +3500,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiDetectingCapabilities =>
-      'Checking connection, streaming, and Tool Calls…';
+      'Checking connection, streaming, Tool Calls, and image support…';
 
   @override
-  String get aiConnectionReady => 'Connection successful';
+  String get aiCapabilityResultsTitle => 'Capability check';
 
   @override
-  String get aiStreamingReady => 'Streaming successful';
+  String get aiCapabilityConnectionLabel => 'Connection';
 
   @override
-  String get aiNativeToolsSupported => 'Native Tool Calls: supported';
+  String get aiCapabilityStreamingLabel => 'Streaming';
 
   @override
-  String get aiNativeToolsUnsupported =>
-      'Native Tool Calls: unsupported; compatibility mode will be used';
+  String get aiCapabilityToolCallsLabel => 'Native Tool Calls';
 
   @override
-  String get aiActualProtocolNative => 'Active protocol: native Tool Calls';
+  String get aiCapabilityProtocolLabel => 'Active protocol';
 
   @override
-  String get aiActualProtocolPrompt => 'Active protocol: compatibility mode';
+  String get aiCapabilityOk => 'OK';
 
   @override
-  String get aiActualProtocolAuto => 'Active protocol: automatic detection';
+  String get aiCapabilitySupported => 'Supported';
+
+  @override
+  String get aiCapabilityUnsupported => 'Not supported';
+
+  @override
+  String get aiCapabilityProtocolNative => 'Native Tool Calls';
+
+  @override
+  String get aiCapabilityProtocolPrompt => 'Compatibility mode';
+
+  @override
+  String get aiCapabilityProtocolAuto => 'Automatic';
+
+  @override
+  String get aiVisionLabel => 'Image input';
+
+  @override
+  String get aiVisionStatusUnknownChecked => 'Unconfirmed';
+
+  @override
+  String get aiVisionStatusSupported => 'Supported';
+
+  @override
+  String get aiVisionStatusUnsupported => 'Not supported';
 
   @override
   String get aiStepRunning => 'Running';
@@ -3612,10 +3670,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiRetryAnswer => 'Answer again';
 
   @override
-  String get aiPrivacyNotice =>
-      'AI features send your text and the read-only financial summaries needed to answer your questions to your configured third-party service. The configuration and full ledger remain on this device.';
-
-  @override
   String get aiEntryTitle => 'AI entry';
 
   @override
@@ -3677,7 +3731,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiWarningCategoryUnmatched =>
-      'Category not matched — a default was used, please confirm';
+      'Category not recognized — please confirm on the entry page';
 
   @override
   String get aiWarningAccountUnmatched =>
@@ -3688,18 +3742,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Currency not recognized — using the account or base currency, please confirm';
 
   @override
-  String get screenshotEntryButton => 'Scan a screenshot';
-
-  @override
-  String get screenshotEntryUnsupported =>
-      'Image text recognition is not supported on this device';
-
-  @override
-  String get screenshotEntryNoText =>
-      'No text was recognized in the image — try a clearer screenshot';
+  String get screenshotEntryButton => 'Import image';
 
   @override
   String get captureEntryRecognizing => 'Reading the bill…';
+
+  @override
+  String get visionEntryUnsupported =>
+      'This model does not support image input. Please switch to a vision-capable model in AI settings.';
+
+  @override
+  String get visionEntryNoResult =>
+      'The AI could not recognize a transaction. Try a clearer bill image.';
+
+  @override
+  String get visionEntryImageInvalid =>
+      'Could not read this image. Try another one.';
+
+  @override
+  String get visionEntryImageTooLarge =>
+      'The image is too large. Try another one.';
 
   @override
   String get captureEntryNoTransaction =>
@@ -3707,6 +3769,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureEntryFailedTitle => 'Recognition failed';
+
+  @override
+  String get captureEntryFailedMessage =>
+      'Recognition didn\'t finish. Please try again later; details were written to the app log.';
 
   @override
   String get uploadingWebdav => 'Uploading to WebDAV…';
@@ -3831,6 +3897,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importPreviewTitle => 'Import preview';
+
+  @override
+  String importDuplicatesTitle(int count) {
+    return '$count entries look like duplicates';
+  }
+
+  @override
+  String get importDuplicatesHint =>
+      'These entries match existing records on date, amount, account, category and note, so they are excluded by default. Tap \"Include all\" if they are genuinely new.';
+
+  @override
+  String get importDuplicatesIncludeAll => 'Include all';
 
   @override
   String importPreviewTargetBook(String book) {
@@ -4208,6 +4286,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderTestFailed =>
       'The test notification could not be sent. Check notification permission and system background restrictions, then try again.';
+
+  @override
+  String get reminderScheduleFailed =>
+      'Your reminder was saved, but the system did not accept the notification schedule. Check notification and exact-alarm permissions, or use \"Send a test notification\" first.';
 
   @override
   String get cropAdjustHint => 'Adjust image position';

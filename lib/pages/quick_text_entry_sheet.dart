@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../app/quick_entry_text.dart';
+import '../app/models.dart';
+import '../app/money.dart';
+import '../app/veri_fin_controller.dart';
+import '../app/veri_fin_scope.dart';
 import '../l10n/app_localizations.dart';
 import 'sheets.dart';
 
@@ -12,11 +16,21 @@ const Object quickTextEntryUseNumberPad = Object();
 class QuickTextEntryResult {
   const QuickTextEntryResult({required this.amount, required this.note});
 
-  /// 已确定的金额；为 null 表示文字里没有金额（此时 [note] 是整段原文）。
-  final double? amount;
+  /// 已确定的最小货币单位金额；为 null 表示文字里没有金额（此时 [note] 是整段原文）。
+  final int? amount;
 
   /// 备注：有金额时是剥掉金额后的剩余文字（可能为空串），无金额时是整段原文。
   final String note;
+}
+
+/// 快速记账的实际初始账户：默认账户有效时优先，否则回落首个可见账户。
+/// 文字、数字键盘和详情页必须使用同一币种，避免不同小数位之间错算金额。
+Account? quickEntryAccount(VeriFinController controller) {
+  final accounts = controller.accounts.where((account) => !account.hidden);
+  return accounts
+          .where((account) => account.id == controller.defaultAccountId)
+          .firstOrNull ??
+      accounts.firstOrNull;
 }
 
 /// 「一句话记账」入口：让用户敲一行文字（如「早餐 5 元」），在本机拆出金额与备注，
@@ -61,11 +75,36 @@ class _QuickTextEntrySheetState extends State<QuickTextEntrySheet> {
       );
       return;
     }
-    final parsed = parseQuickEntryText(raw);
+    final controller = VeriFinScope.of(context);
+    final currency =
+        quickEntryAccount(controller)?.currencyCode ??
+        controller.activeBook.baseCurrencyCode;
+    final parsed = parseQuickEntryText(
+      raw,
+      decimalPlaces: currencyMinorUnit(currency),
+    );
+    final scaled = parsed.amount == null
+        ? null
+        : parsed.amount! * currencyMinorFactor(currency);
+    // Android/Dart 与 SQLite 金额均为有符号 64 位整数。先检查缩放后的范围，
+    // 避免 Infinity 抛错或 round 将过大金额静默钳成最大整数。
+    final int? amount;
+    if (scaled != null &&
+        scaled.isFinite &&
+        scaled > 0 &&
+        scaled < 0x7fffffffffffffff) {
+      final converted = minorUnitsFromMajor(parsed.amount!, currency);
+      amount = converted > 0 ? converted : null;
+    } else {
+      amount = null;
+    }
     // 拆不出金额也照样往下走：按约定整段文字作为备注，用户在记账页补金额。
-    Navigator.of(
-      context,
-    ).pop(QuickTextEntryResult(amount: parsed.amount, note: parsed.note));
+    Navigator.of(context).pop(
+      QuickTextEntryResult(
+        amount: amount,
+        note: amount == null ? raw : parsed.note,
+      ),
+    );
   }
 
   @override

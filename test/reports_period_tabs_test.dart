@@ -106,7 +106,7 @@ void main() {
           id: 'daily-expense',
           bookId: controller.activeBook.id,
           type: EntryType.expense,
-          amount: 80,
+          amount: 8000,
           categoryId: 'dining',
           accountId: '',
           note: '',
@@ -118,7 +118,7 @@ void main() {
           id: 'daily-income',
           bookId: controller.activeBook.id,
           type: EntryType.income,
-          amount: 500,
+          amount: 50000,
           categoryId: 'salary',
           accountId: '',
           note: '',
@@ -278,7 +278,7 @@ void main() {
         id: 'heat-narrow',
         bookId: controller.activeBook.id,
         type: EntryType.expense,
-        amount: 100,
+        amount: 10000,
         categoryId: 'dining',
         accountId: 'cash',
         note: '',
@@ -310,7 +310,7 @@ void main() {
         id: 'heat-entry',
         bookId: controller.activeBook.id,
         type: EntryType.expense,
-        amount: 42,
+        amount: 4200,
         categoryId: 'dining',
         accountId: 'cash',
         note: '',
@@ -365,7 +365,7 @@ void main() {
         name: '现金',
         type: AccountType.onlinePayment,
         groupId: null,
-        initialBalance: 500,
+        initialBalance: 50000,
         iconCode: 'wallet',
         note: '',
         includeInAssets: true,
@@ -394,7 +394,7 @@ void main() {
     addTearDown(tester.view.reset);
     final store = LocalKeyValueStore();
     final controller = await makeController(store);
-    Future<void> add(String id, String name, double balance) => controller
+    Future<void> add(String id, String name, int balance) => controller
         .addAccountDraft(
           Account(
             id: id,
@@ -412,10 +412,10 @@ void main() {
         )
         .then((_) {});
     for (var i = 1; i <= 6; i++) {
-      await add('acc_$i', '资产账户$i', 100.0 * i);
+      await add('acc_$i', '资产账户$i', 10000 * i);
     }
     // 负债账户：负资产侧必须显示成负数。
-    await add('acc_negative', '信用卡负债', -123.11);
+    await add('acc_negative', '信用卡负债', -12311);
     controller.dispose();
 
     await pumpApp(tester, store);
@@ -444,7 +444,7 @@ void main() {
     addTearDown(tester.view.reset);
     final store = LocalKeyValueStore();
     final controller = await makeController(store);
-    Future<void> add(String id, String name, double balance) => controller
+    Future<void> add(String id, String name, int balance) => controller
         .addAccountDraft(
           Account(
             id: id,
@@ -462,7 +462,7 @@ void main() {
         )
         .then((_) {});
     for (var i = 1; i <= 6; i++) {
-      await add('debt_$i', '负债账户$i', -100.0 * i);
+      await add('debt_$i', '负债账户$i', -10000 * i);
     }
     controller.dispose();
 
@@ -496,7 +496,7 @@ void main() {
           id: 'period-last-month',
           bookId: controller.activeBook.id,
           type: EntryType.expense,
-          amount: 120,
+          amount: 12000,
           categoryId: 'dining',
           accountId: '',
           note: '',
@@ -549,7 +549,7 @@ void main() {
           id: 'period-picked',
           bookId: controller.activeBook.id,
           type: EntryType.expense,
-          amount: 88,
+          amount: 8800,
           categoryId: 'dining',
           accountId: '',
           note: '',
@@ -591,7 +591,7 @@ void main() {
           id: 'year-entry',
           bookId: controller.activeBook.id,
           type: EntryType.expense,
-          amount: 66,
+          amount: 6600,
           categoryId: 'dining',
           accountId: '',
           note: '',
@@ -603,7 +603,7 @@ void main() {
           id: 'year-entry-oldest',
           bookId: controller.activeBook.id,
           type: EntryType.expense,
-          amount: 33,
+          amount: 3300,
           categoryId: 'dining',
           accountId: '',
           note: '',

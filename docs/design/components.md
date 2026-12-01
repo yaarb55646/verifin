@@ -61,7 +61,7 @@ Veri Fin 已有的**可复用 widget / 弹窗 helper / 对话框 / 纯函数**�
 | `AssetMissingRateNotice` | Widget | `common_widgets_scaffold.dart` | 「缺汇率」提示：受影响账户数 + 缺失币种，点按跳 `CurrencyRatesPage`。裸用（看板资产汇总卡）传 `onTap` 时自带点击区与 8dp 纵向内边距；已放在可点卡片里（资产页缺率卡）不要传，避免嵌套点击区 |
 | `HeaderAction` / `HeaderTextAction` / `HeaderInline` / `VeriSectionAction` | Widget | `common_widgets.dart` | 页眉动作族（图标钮/文字钮/宽度约束/填充色小图标钮）；需要弹出操作菜单时使用外部库的 `AnchoredMenuButton` |
 | `AnchoredMenuAnchor` / `AnchoredMenuButton` / `AnchoredMenuChoice<T>` / `AnchoredMenuItem` / `AnchoredMenuDivider` | Widget / 菜单模型 | `package:anchored_menu/anchored_menu.dart` | 外部锚点菜单库：图标、标题、副标题、分割线、选中/禁用态、内容自适应宽度、从点击行原位展开的容器变换、完整祖先卡片栈、键盘与 RTL 支持；任意触发器用 `Anchor`，Header 图标入口用 `Button`，2–8 项静态受控单选优先用 `Choice`。应用在 `app_theme.dart` 桥接视觉令牌；完整约定见 [anchored-menu.md](../dev/anchored-menu.md) |
-| `SaveHeaderAction` | Widget | `common_widgets.dart` | 新建类显式提交页的统一保存动作（添加账户、新建周期规则、还款等）；固定软碟语义的 `Icons.save_outlined` 和本地化 tooltip，支持禁用态。偏好/已有实体编辑页使用自动保存，不再使用本组件 |
+| `SaveHeaderAction` | Widget | `common_widgets.dart` | 新建类显式提交页的统一保存动作（添加账户、新建周期规则等）；固定软碟语义的 `Icons.save_outlined` 和本地化 tooltip，支持禁用态。偏好/已有实体编辑页使用自动保存，还款改为弹窗内的确认按钮，均不再使用本组件 |
 | `CreditsPage` | 页面 Widget | `credits_page.dart` | 鸣谢名单页（设置 → 关于 → 鸣谢）：头像墙（`CreditsAvatar` + 常显称呼，分组标题只在有分组时渲染）+ 底部赞助入口。名单是包内常量（`credits.dart`），页面不读账目状态，只在打开浏览器失败时记日志并给轻提示；赞助链接统一经 `external_links.dart`（`ExternalLinks.donationUrl`）打开系统浏览器，不要在页面里直接调插件或硬写 URL |
 | `ExternalLinks` | 工具类 | `external_links.dart` | **打开外部链接的唯一出口**：只接受本文件定义常量与 `https`，一律交系统默认浏览器；`openDonation()` 打开赞助页，`openVerifinRepository()` 打开 GitHub 仓库主页，`openVerifinRelease(tag)` 打开指定版本的 GitHub Release 页面（tag 严格校验，非法回落 Releases 列表，不让远端数据拼任意地址）。`debugOpener` 供测试注入。页面不得直接调 `url_launcher` |
 | `UpdateCheckResult` / `UpdateAvailable` / `UpdateUpToDate` / `UpdateCheckFailed` / `UpdateRelease` / `checkForUpdate` / `compareVersions` / `currentAppVersionNumber` / `purgeLegacyUpdateDownloads` | 密封类 / 值类 / 纯函数 / 异步入口 | `app/update/update_check.dart` | **应用内检查更新**：用户手点「检查更新」时只读 GitHub Release 最新正式版版本号（不自动检查、不下载安装 APK），与当前版本比较后返回「有更新 / 已最新 / 失败」；`compareVersions` 是纯函数（忽略 `+build` 与预发布后缀），`parseLatestRelease` 与 `debugUpdateCheckOverride` 供测试。失败原因只写日志，界面用本地化文案 |
@@ -88,7 +88,7 @@ Veri Fin 已有的**可复用 widget / 弹窗 helper / 对话框 / 纯函数**�
 | `confirmDeleteAccount` | Dialog 函数 | `sheets.dart` | 删账户流程（有流水→隐藏/删除三选；级联提示停用周期规则）；返回命令是否完成，由带 Guard 的调用页统一退出 |
 | `CardNumberFields` | Widget | `common_widgets.dart` | 完整卡号 + 后四位输入组，含「后四位跟随卡号」开关（信用卡/储蓄卡录入用）；**受控**：`follows`/`onFollowsChanged` 由调用方持久化（`Account.cardLast4Follows`），组件不自行反推 |
 | `showCardNumberDialog` | Dialog 函数 | `sheets.dart` | 编辑完整卡号+后四位+跟随开关，返回 `({number, last4, follows})?`（内部用 `CardNumberFields`，后四位以 `cardLast4Of` 归一化） |
-| `CreditRepaymentPage` | 页面 Widget | `credit_repayment_page.dart` | 信用卡/信用账户还款页；预填欠款、扣款账户可选/可代还，落一笔转账 |
+| `showCreditRepaymentSheet` | Sheet 函数 | `credit_repayment_sheet.dart` | 信用卡/信用账户还款弹窗：预填欠款、扣款账户（字段展示所选账户图标，选择复用 `showAccountPickerSheet`，可选「无账户（代还）」）、跨币种转出金额、日期与备注；底部取消/确认，确认后落一笔转账，取消或下滑关闭不落库 |
 | `AccountSectionCard` | Widget | `common_widgets.dart` | 资产页账户分区卡（可折叠 + 分区合计）；普通资产页折叠状态由 Controller 按账本/视图模式持久化，资产显示设置页修改后立即自动保存；同时服务类型、文件夹分组和隐藏账户等分区，拖拽只由 `sectionDragIndex != null` 开启，`sectionDragImmediate` 控制即时/延迟拖拽。展开/折叠与拖动排序的触感由内部经 `VeriHaptics` 发送（一次拖动只有「抓住 + 落下」两次），不再接收 `hapticsEnabled` 参数 |
 | `accountBalanceColor` | 纯函数 | `common_widgets.dart` | **账户余额上色**（不计入资产=弱化，负=红，正=青绿） |
 | `accountDisplayName` | 纯函数 | `model_lookup.dart` | 按 id 取账户名，空 id→noneLabel（**展示层用它**，避免误回退首个账户） |
@@ -113,14 +113,16 @@ Veri Fin 已有的**可复用 widget / 弹窗 helper / 对话框 / 纯函数**�
 
 | 名称 | 类型 | 位置 | 用途 / 关键点 |
 |---|---|---|---|
-| `showNumberPadSheet` | Sheet 函数 | `sheets.dart` | **数字键盘弹窗**（四则算式 + 结果预览）；输入区默认空并显示「请输入金额」占位，初始值为 0 时不预填 `0`；`allowNegative` 时可在首位按 `-` 输入负数（`-` 后按小数点补成 `-0.`），`allowZero` 决定清空后能否确认为 0；数字区支持设置中的标准（7 8 9 / 4 5 6 / 1 2 3）与电话（1 2 3 / 4 5 6 / 7 8 9）布局，默认标准；货币金额传 `currencyCode` 自动遵循 ISO minor unit，汇率输入才显式用 `maxFractionDigits:10`；`maxAmount` 的展示/比较也随币种精度，JPY 自动禁用小数点。触感由内部经 `VeriHaptics` 发送（按键 `tap`、确认 `commit`），调用方不传开关。**输金额一律用它**（含新建账户初始余额、新手引导的余额与预算），不要弹系统 TextField、不要裸包 `showModalBottomSheet` |
+| `showAmountPadSheet` | Sheet 函数 | `sheets.dart` | **金额数字键盘弹窗（minor unit 整数入口）**：`initialAmount` / `maxAmount` / 返回值都是 `int` minor unit，按 `currencyCode` 的 ISO minor unit 展示与限制小数位（JPY 自动禁用小数点）；内部包装 `showNumberPadSheet` 并在边界用 `majorUnitsFromMinor` / `minorUnitsFromMajor` 换算。**输入金额一律用它**（记账、退款、预算、账户余额/额度、引导页），返回值直接写入 int 模型字段 |
+| `showNumberPadSheet` | Sheet 函数 | `sheets.dart` | **数字键盘弹窗底层**（四则算式 + 结果预览）；输入区默认空并显示「请输入金额」占位，初始值为 0 时不预填 `0`；`allowNegative` 时可在首位按 `-` 输入负数（`-` 后按小数点补成 `-0.`），`allowZero` 决定清空后能否确认为 0；数字区支持设置中的标准（7 8 9 / 4 5 6 / 1 2 3）与电话（1 2 3 / 4 5 6 / 7 8 9）布局，默认标准；返回主单位 `double`。**只用于汇率等非金额/主单位输入**（`maxFractionDigits:10`）；金额输入用 `showAmountPadSheet`。触感由内部经 `VeriHaptics` 发送（按键 `tap`、确认 `commit`），调用方不传开关 |
 | `NumberPadSheet` | Widget | `entry_sheets.dart` | 上面 helper 的内部 widget（一般经 `showNumberPadSheet`） |
 | `showQuickTextEntrySheet` | Sheet 函数 | `pages/quick_text_entry_sheet.dart` | 手动快速记账的文字入口；返回金额/备注草稿或切换数字键盘的请求，取消不记账 |
-| `parseQuickEntryText` / `QuickEntryParse` | 纯函数 / 模型 | `quick_entry_text.dart` | 本地拆分阿拉伯数字金额与备注，支持单位、货币符号和纯算式；不解析中文金额，未识别金额留空 |
+| `parseQuickEntryText` / `QuickEntryParse` | 纯函数 / 模型 | `quick_entry_text.dart` | 本地拆分阿拉伯数字金额与备注，支持单位、货币符号和纯算式，`decimalPlaces` 随输入币种；不解析中文金额，未识别金额留空 |
 | `showCurrencyPickerSheet` | Sheet 函数 | `sheets.dart` | 可搜索的离线 ISO 4217 法定货币选择器（代码/中英文名/符号，支持常用/业务优先币种与排除项）；取消返回 `null` |
 | `evaluateAmountExpression` / `amountExpressionHasOperator` | 纯函数 | `calc_expression.dart` | 算式求值（不完整返回 null，结果已规整到分）/ 是否含运算符 |
 | `CurrencyCatalog` | 静态目录 | `currency_catalog.dart` | 离线 ISO 4217 法定货币定义、常用币种排序与中英文搜索；业务层不得另建货币清单 |
-| `normalizeCurrencyAmount` / `formatCurrencyNumber` / `formatMoney` / `formatUserMoney` / `formatSignedUserMoney` / `formatRateValue` / `formatRateValueExact` | 纯函数 | `currency_math.dart` | 按币种 minor unit 规整与格式化；**用户界面一律用 `formatUserMoney` 族**，它自动遵循符号/代码与单币种隐藏偏好；`formatMoney` 的 `display` 默认 `MoneyCodeDisplay.code`（恒带单位），界面金额不得吃这个默认值——AI 工具摘要也已改走 `AiToolContext.currencyDisplay`（见族 10）。`formatRateValue` 是 4/6/8 位自适应的界面文本，CSV 等精确往返必须用 `formatRateValueExact` |
+| `minorUnitsFromMajor` / `majorUnitsFromMinor` / `tryParseMinorUnits` / `proratedMinorUnits` / `convertMinorUnitsByRate` / `reinterpretMinorUnits` | 纯函数 | `money.dart` | **金额整数 minor unit 的唯一换算入口**：主单位↔minor 边界、用户文本解析、比例分摊、按汇率冻结金额、币种切换保持主单位数值；权威金额（模型/DB/备份/统计）一律 `int`，禁止在业务代码里手写 `*100`、`round()` 或浮点归一化 |
+| `formatCurrencyNumber` / `formatMoney` / `formatUserMoney` / `formatSignedUserMoney` / `formatRateValue` / `formatRateValueExact` | 纯函数 | `currency_math.dart` | 金额（`int` minor unit）格式化；**用户界面一律用 `formatUserMoney` 族**，它自动遵循符号/代码与单币种隐藏偏好；`formatMoney` 的 `display` 默认 `MoneyCodeDisplay.code`（恒带单位），界面金额不得吃这个默认值——AI 工具摘要也已改走 `AiToolContext.currencyDisplay`（见族 10）。`formatRateValue` 是 4/6/8 位自适应的界面文本，CSV 等精确往返必须用 `formatRateValueExact`（汇率是 `double`） |
 | `textCurrencyUnitHidden` / `optionalCurrencyUnit` | getter / 纯函数 | `currency_math.dart` | **单位文字的闸门读取入口**：闸门是 `amount_format.activeMoneyCodeDisplay`（`none` 即隐藏），单币种账本 + 开启隐藏时返回 `true` / `null`。`displayCurrencyUnit` 不读闸门（它只解析符号/代码样式），只允许在币种选择器、汇率等式这类「界面主题就是币种」的地方直接用；页头/卡片副标题走 `currencyUnitSubtitle`、卡片角标走 `MoneyUnitLabel`（族 7）。**唯一例外**：「我的」→「货币与汇率」入口用 `optionalCurrencyUnit(...) ?? ''` 占位保宫格行高（`profile_pages.dart`）；别处拿到 null 一律整段省略，不要渲染空串 |
 | `exchangeRateAt` / `rateToBaseAt` / `convertCurrencyAmount` | 纯函数 | `currency_math.dart` | 按交易日取最近历史汇率（不使用未来值）/ 经本位币交叉换算；缺汇率返回强类型结果 |
 | `convertAccountBalancesToBase` / `ConvertedAccountBalances` | 纯函数 / 结果类型 | `currency_math.dart` | 把账户原币余额完整折算到本位币；任一账户缺率时 `completeTotal == null`，并返回缺失币种和受影响账户，禁止展示部分总额 |
@@ -130,15 +132,16 @@ Veri Fin 已有的**可复用 widget / 弹窗 helper / 对话框 / 纯函数**�
 | 名称 | 类型 | 位置 | 用途 |
 |---|---|---|---|
 | `TransactionTile` | Widget | `common_widgets.dart` | 单条交易行（图标+分类+时间/备注+金额+账户 pill+待报销/已退款徽标，多选态内建）；副行的跨币种换算**只在两端币种不同时**渲染（同币种两端的换算整条是重复信息），`forceUnit: true` 只留给真正同屏出现第二个币种的换算字段；`moneyDisplay` 仅供非活动账本结果（如 AI 对话）显式覆盖单位口径，普通页面保持为空 |
-| `TransactionListCard` | Widget | `common_widgets.dart` | 交易列表卡（多条 `TransactionTile` + 分隔线）；可透传 `moneyDisplay`，AI 等非活动账本结果使用；AI 对话调用时不传 `onEntryTap`，保持只读 |
-| `DateGroupHeader` | Widget | `common_widgets.dart` | 日期分组小标题（日期+今天/昨天+当日合计） |
-| `groupEntriesByDate` / `relativeDay` | 纯函数 | `common_widgets.dart` | 按日分组、日期倒序 / 相对今天；`DateEntryGroup` 分组模型 |
+| `TransactionListCard` | Widget | `common_widgets.dart` | 交易列表卡（多条 `TransactionTile` + 分隔线）；可透传 `moneyDisplay`，AI 等非活动账本结果使用；AI 对话调用时不传 `onEntryTap`，保持只读。`showDate` 为真时逐行显示日期，供「不分组」的平铺交易列表使用 |
+| `DateGroupHeader` | Widget | `common_widgets.dart` | 日期分组小标题（日期+今天/昨天+当日合计）；日期文案走 `recordDateLabel` |
+| `groupEntriesByDate` / `relativeDay` / `recordDateLabel` | 纯函数 | `common_widgets.dart` | 按日分组、日期倒序 / 相对今天（今天、昨天）/ 记录日期（本年只给「几月几日」，非本年补全年份）；列表分组头、交易详情、记账页、退款与周期规则等展示「某条记录的日期」统一走 `recordDateLabel`，带期间上下文的图表横轴与筛选标签不要用；`DateEntryGroup` 分组模型 |
 | `CalendarPreview` | Widget | `common_widgets.dart` | 月历预览（内建月份切换、非当前月份显示「本月」回跳按钮 + 日收支）；必传 `currencyCode`；单币种账本隐藏单位时右下角不再显示轻量单位提示，并**连同前置 6dp 间距整块不构建**（`if (!textCurrencyUnitHidden)`，见维护约定），多币种账本照常显示 |
 | `VeriCalendarHeatmap` | Widget | `common_widgets_heatmap.dart` | 月历热力图：12 个月各一张迷你日历，按天着色（值越大越深，无记录为浅底）。固定尺寸格子 + `RepaintBoundary`，格子尺寸按可用宽度一次算出（默认 4 列），领空格不生成 Widget；调用方传 `year` / `dailyValues` / 深浅两色 / 月份文案。配套纯函数 `heatmapDayIndexOfYear` 把日期映射成 `dailyValues` 下标（**必须走 `calendarDaysBetween`**，`difference().inDays` 在夏令时地区会少算一天）。看板「收支热力」卡用它 |
 | `EntryTagField` | Widget | `common_widgets.dart` | 记账表单标签行 |
-| `AttachmentsEditor` | Widget | `attachments_editor.dart` | 多图片附件横向缩略图、全屏查看和逐张删除；默认自带标题与拍照/相册添加入口，记账页的轻量元数据布局通过 `showHeader:false` / `showAddButton:false` 只复用缩略图条，添加入口由页面标签触发 |
+| `AttachmentsEditor` | Widget | `attachments_editor.dart` | 多图片附件横向缩略图、全屏查看和逐张删除；默认自带标题与拍照/相册添加入口（相册一次可多选），记账页的轻量元数据布局通过 `showHeader:false` / `showAddButton:false` 只复用缩略图条，添加入口由页面标签触发。可选 `logger` 用于记录批量添加失败；不要绕过它自己包 `ImagePicker` |
+| `pickAndAddAttachments` / `attachmentAddMenuEntries` | 函数 | `attachments_editor.dart` | 批量附件添加的统一入口：相册多选/拍照单张 → 逐张压缩 → `onAddBytes`；期间用 `runWithLoadingDialog` 显示不可关闭的进度弹窗，页面离开时停止后续处理；单张失败跳过并计数，结束后轻提示。`attachmentAddMenuEntries` 提供记账页 chip 与交易详情附件卡共用的来源菜单（相册项带「可一次选择多张」副标题） |
 | `TagSelectorSheet` / `pickEntryTags` | Widget / Sheet 函数 | `entry_sheets.dart` / `sheets.dart` | 交易标签多选（即时新建）/ 接 controller 的弹窗封装。**标签同样是账本内数据**（`Tag.bookId`）：列表取 `controller.tags`（当前账本），跨账本数据用 `tagsForBook(bookId)` |
-| `RefundSection` / `showRefundSheet` | Widget / Sheet 函数 | `refund_editor.dart` | 支出详情页的受控「退款」区（列退款明细+净支出+添加）/ 添加·编辑退款弹窗（金额截剩余可退、到账账户、已到账开关+到账日期、发起日期、备注、删除）；默认剩余可退金额按原币 minor unit 归一化；Sheet 确认只把退款草稿交回父交易，父交易页自动保存时与本体、附件原子提交。待退款清单独立编辑时由调用方在 Sheet 确认后提交 |
+| `RefundSection` / `showRefundSheet` | Widget / Sheet 函数 | `refund_editor.dart` | 支出详情页的受控「退款」区（列退款明细+净支出+添加）/ 添加·编辑退款弹窗（金额截剩余可退、到账账户、已到账开关+到账日期、发起日期、备注、删除）；默认剩余可退金额为原币整数 minor unit；Sheet 确认只把退款草稿交回父交易，父交易页自动保存时与本体、附件原子提交。待退款清单独立编辑时由调用方在 Sheet 确认后提交 |
 | `PendingRefundsPage` | Widget | `pending_refunds_page.dart` | 「待退款」清单页（汇总当前账本所有待到账退款、一键标记已到账核销）；入口在交易列表页头 |
 
 ## 族 7 — 表单 / 设置行 / 通用列表行
@@ -153,7 +156,7 @@ Veri Fin 已有的**可复用 widget / 弹窗 helper / 对话框 / 纯函数**�
 | `VeriEntryTypeToggle` | Widget | `common_widgets.dart` | **支出 / 收入口径切换**（内部就是 `VeriSegmentedControl<EntryType>`，支出红 / 收入绿，选中项挂 `dimension_toggle_<type>` Key）。看板近 7 日面板、收支热力卡与月/年排行卡共用；**放在卡片标题行时一律 `compact: true`**（与资产汇总、收支热力右上角同档，卡片内不要混用两种大小）。新增「支出/收入切换」一律用它，不要各写一份 |
 | `MonthSwitcher` | Widget | `common_widgets.dart` | **期间步进器**：`‹ 标签 ›` 前后翻页，预算总览（按月/周期）、收支统计（按周/月/季/年）与看板（按月/按年）共用。`onPrevious` / `onNext` 传 `null` 表示已到边界，箭头保持可见但禁用；`onLabelTap` 非空时中间标签变成可点入口（带下拉箭头，`labelKey` 给测试定位），用于打开「选择月份 / 选择年份」弹层。新增期间切换一律用它，不要另写 Row+IconButton |
 | `DetailInfoRow` | Widget | `common_widgets.dart` | 详情页 label/value 行（可点击带 chevron） |
-| `CurrencyAmountField` | Widget | `common_widgets.dart` | 交易/退款/周期编辑器统一的货币金额行；按 ISO minor unit 格式化；`amount == null` 时显示明确缺失态。`forceUnit` **默认 `true` 且不要改**：编辑器允许临时选一个账本里还没有的币种，那一刻闸门还关着但同屏已出现两个币种，单位必须保留。只有两端币种被锁死、不可能出现第二币种的地方（退款表单）才显式传 `false` |
+| `CurrencyAmountField` | Widget | `common_widgets.dart` | 交易/退款/周期编辑器统一的货币金额行；金额参数为 `int` minor unit，按 ISO minor unit 格式化；`amount == null` 时显示明确缺失态。`forceUnit` **默认 `true` 且不要改**：编辑器允许临时选一个账本里还没有的币种，那一刻闸门还关着但同屏已出现两个币种，单位必须保留。只有两端币种被锁死、不可能出现第二币种的地方（退款表单）才显式传 `false` |
 | `MoneyUnitLabel` | Widget | `common_widgets.dart` | 聚合卡片的轻量「单位：¥/CNY」提示（首页预算卡、日历卡、AI 结果卡；走势设置页预览复用同一张卡。首页支出走势卡不显示它，那里渲染的是「周／月／季／年」周期标签）；单币种账本隐藏单位时组件自身返回 `SizedBox.shrink`——**只表示看不见，不能拿它判断单位是否显示**；把容器一起收掉的调用点（日历卡）隐藏时根本不构建，`find.byType` 是 `findsNothing`。要断言隐藏用 `find.textContaining('单位：')` |
 | `currencyUnitSubtitle` | 纯函数 | `common_widgets.dart` | **页头 / 卡片副标题拼「单位：x」的唯一入口**：传 `l10n`、上下文前缀（书名/账户类型/日期范围，可空）与币种代码。隐藏单位时返回前缀本身（**不会把书名一起丢掉**），无前缀时返回 `null`——调用方必须据此整段省略副标题，不要渲染只剩分隔符的残句 |
 | `SummaryMetric` | Widget | `common_widgets.dart` | **指标块**（label+value+color+detail）。各类统计小块一律用它，勿新造 `_XxxMetric`/`_XxxTile` |
@@ -167,7 +170,7 @@ Veri Fin 已有的**可复用 widget / 弹窗 helper / 对话框 / 纯函数**�
 | `showConfirmDialog` | Dialog 函数 | `common_widgets.dart` | **统一确认框**；`destructive` 红色；返回 `bool`（取消/点外=false）。**禁止内联两按钮 `AlertDialog`** |
 | `showInfoDialog` | Dialog 函数 | `common_widgets.dart` | 统一只读说明框（标题、正文、单个“知道了”按钮）；新调用使用具名 `context:` |
 | `showUnsavedChangesDialog` / `EditorExitDecision` | Dialog 函数 / 枚举 | `common_widgets.dart` | 未保存修改的“保存 / 不保存 / 取消”三操作对话框；点遮罩或系统返回视为取消 |
-| `UnsavedChangesGuard` / `EditorExitController` | Widget / Controller | `common_widgets.dart` | **新建类/显式提交页**（添加账户、还款、新建周期规则等）的退出守卫：统一拦截 Header、系统与预测性返回；仅 `onSave` 成功后放行，未修改时不拦截；显式保存成功后用 `EditorExitController.exit()` 走同一受控退出路径。偏好/已有实体自动保存页改用 `AutoSavePopScope` |
+| `UnsavedChangesGuard` / `EditorExitController` | Widget / Controller | `common_widgets.dart` | **新建类/显式提交页**（添加账户、新建周期规则等）的退出守卫：统一拦截 Header、系统与预测性返回；仅 `onSave` 成功后放行，未修改时不拦截；显式保存成功后用 `EditorExitController.exit()` 走同一受控退出路径。偏好/已有实体自动保存页改用 `AutoSavePopScope`；还款弹窗用取消/确认，不走此守卫 |
 | `AutoSave` / `AutoSaveState` | Controller / 枚举 | `app/auto_save.dart` | 自动保存协调器：防抖、合并连续改动、串行提交，保存进行中又有改动时用最新草稿再存一次；`flush()` 供失焦/返回冲刷；`hasPendingWork` 与 `failed` 驱动返回守卫和失败提示。保存闭包返回 `false` 表示校验或持久化失败，协调器保留待保存状态 |
 | `bindAutoSaveText` | 纯函数 | `app/auto_save.dart` | 把 `TextEditingController` 接到自动保存：输入法组合期间不触发，组合结束后按防抖提交；返回移除监听的函数 |
 | `AutoSaveFailureBanner` | Widget | `common_widgets.dart` | 自动保存失败的页内提示（只有失败时出现），提供重试；成功与保存中不占版面 |
@@ -179,7 +182,7 @@ Veri Fin 已有的**可复用 widget / 弹窗 helper / 对话框 / 纯函数**�
 | `confirmLegacyLedgerCurrency` | Sheet/Dialog 流程 | `sheets.dart` | 旧单币种账本的一次性确认/重解释流程：选币、展示影响数量、二次确认，并调用 Controller 原子迁移；取消或失败返回 `false` |
 | `showMonthlyBudgetOverrideSheet` | Sheet 函数 | `sheets.dart` | 总预算的单期覆盖管理；按自然月/自定义周期显示“本月/本期”，可设置或调整所选期额度，有覆盖时可清除并恢复默认；内部复用 `showOptionSheet` + `showNumberPadSheet` |
 | `showMonthPickerSheet` / `showYearPickerSheet` | 选择器封装 | `sheets.dart` | 看板期间栏的期间选择入口，走 `month_picker_dialog` 的月份 / 年份对话框：**选月份只列 1–12 月**（不再要求选到「日」）、**选年份只列年份**（点完不会掉进月份 / 日期），两者都是选完点「确定」回传，取消返回 `null`。`firstDate` 是下界（账本最早的记账日）、`today` 是上界（默认现在），范围外的月份 / 年份由组件自己禁用；调用方传进来的焦点期间若早于下界会被 `_clampDay` 夹回范围内。**不要**再自绘月份 / 年份网格，也不要改用 `showDatePicker`（它强制选日） |
-| `runWithLoadingDialog<T>` | Dialog 函数 | `common_widgets.dart` | 不可关闭加载态，任务完成自动关并返回结果 |
+| `runWithLoadingDialog<T>` | Dialog 函数 | `common_widgets.dart` | 不可关闭加载态，任务完成自动关并返回结果；可选 `progressMessage`（`ValueListenable<String>`）按进度更新正文，批量添加附件用它显示「正在添加图片 2/5」。关闭按本次 `DialogRoute` 身份执行，不能用 `navigator.pop()` 关顶层路由——期间被分享/小组件入口推入页面时，否则会误关别人的页面 |
 | `confirmCleartextIfRisky` | Dialog 函数 | `sheets.dart` | 明文 http 凭证风险确认 |
 
 ## 族 9 — 图表（全部必须支持点击气泡，见 `docs/design/ui-guidelines.md`）
@@ -205,7 +208,7 @@ Veri Fin 已有的**可复用 widget / 弹窗 helper / 对话框 / 纯函数**�
 |---|---|---|
 | 触感统一入口 | `haptics.dart` | `VeriHaptics`（`tick` / `tap` / `commit` / `emphasis` + `preview`）：业务代码**唯一**的触感出口，`enabled` 由 Controller 单向同步，`debugSink` 供测试记录档位。`tick`=选择变化、`tap`=轻动作、`commit`=命令成功、`emphasis`=破坏性/失败；映射集中在内部单点，真机若某档不可感知只改映射。见 [ui-guidelines.md](ui-guidelines.md)「触感反馈」 |
 | 日历日算术 | `calendar_days.dart`（经 `ledger_math.dart` re-export） | `calendarDaysBetween` `addCalendarDays` `monthIndexOf`（月份序号 `年 × 12 + 月`，判断「哪个月更早」用它；直接比 `DateTime` 会带上「日」）——**「相隔几天」「往后推 N 天」一律走前两个，禁止裸用 `difference().inDays` / `add(Duration(days:))`**：那是绝对时间，跨夏令时会差一小时→错一天（CI 在 UTC 恒绿，只在欧美时区暴露） |
-| 账目数学 | `ledger_math.dart` | `signedAmount` `accountDeltaForEntry` `entryTouchesAccount` `colorForType` `sumByType` `isZeroAmount` `normalizeAmount`（金额按分规整）；`dateOnly` `cumulativeWeekWindowFor` `monthWindowFor` `weekWindowFor` `quarterWindowFor` `quarterOfMonth` `entriesInWindow` `valuesForTypeInWindow` `dayExpenseTotal` `dayBudgetExpenseTotal` `monthlyExpenseValues` `monthlyNetValuesForType`；`remainingRefundableAmount`（剩余可退，含待到账并按原币 minor unit 归一化）；`DateWindow` |
+| 账目数学 | `ledger_math.dart` | `signedAmount` `accountDeltaForEntry` `entryTouchesAccount` `colorForType` `sumByType` `isZeroAmount`（金额为 int minor unit）；`dateOnly` `cumulativeWeekWindowFor` `monthWindowFor` `weekWindowFor` `quarterWindowFor` `quarterOfMonth` `entriesInWindow` `valuesForTypeInWindow` `dayExpenseTotal` `dayBudgetExpenseTotal` `monthlyExpenseValues` `monthlyNetValuesForType`；`remainingRefundableAmount`（剩余可退，含待到账并按原币 minor unit 归一化）；`DateWindow` |
 | 金额/时间格式化 | `ledger_math.dart` | `formatAmount` `formatExpenseAmount` `formatIncomeAmount` `formatSignedAmount` `formatCompactAmount` `formatTime`（**金额文本只走这些**，勿内联手拼）。`formatExpenseAmount` 与 `formatIncomeAmount` 对称、**只给绝对值**；符号只出现在混合类型列表（`formatSignedAmount` / `formatSignedUserMoney`）和「负值即信息」的剩余/超出（`formatAmount`）——不要写 `formatExpenseAmount(x.abs())` |
 | 全局金额偏好 | `amount_format.dart` | 顶层量 `currencyFractionStyle`（紧凑/货币标准小数位）、`moneyUnitStyle`（符号后置/代码前置）、`hideUnitInSingleCurrency` 与 `activeBookUsesMultipleCurrencies`；**派生闸门 `activeMoneyCodeDisplay`（`none` 即隐藏单位）是唯一判断依据**，`formatUserMoney` 族与 `textCurrencyUnitHidden`（族 5）都读它，界面不要另写判断条件；Controller 单向同步，界面不直接修改顶层状态（`currencyFractionStyle` 落 KV `verifin.currency_fraction_style.v1`，旧的 `verifin.amount_format.v1` 只做一次性读入） |
 | 序列/坐标轴 | `series_math.dart` | `monthAxisLabels` `reportAxisLabels` `isoWeekNumber` `accountBalanceSeries` `accountMonthlyBalanceSeries` `accountMonthlyBalanceSeriesBatch` `monthlyNetAssetSeries` `balanceAxisLabels` `bookkeepingDays` `earliestEntryDate`（最早记账日，期间选择范围的下界） |
@@ -217,6 +220,7 @@ Veri Fin 已有的**可复用 widget / 弹窗 helper / 对话框 / 纯函数**�
 | 记账自动识别 | `category_suggest.dart` | `suggestCategoryFromText`（一句话记账按当前账本分类名称/路径及自定义关键词匹配，关键词优先于历史）；`suggestEntry`（历史推断类型/分类/标签/备注）；`EntrySuggestion`；`lastUsedAccountIdForCategory`（该分类上次用过的账户，记账页在自动识别开启时用它预选账户） |
 | 多币种草稿缩放 | `entry_currency_draft.dart` | `scaleDependentCurrencyAmount`——手工/导入/旧数据或固定周期规则改原币金额时保持既有结算比例，并按目标币种规整 |
 | 账目数据校验 | `ledger_data_validation.dart` | `validateLedgerEntries` `LedgerDataValidationIssue`——交易聚合、账单导入和备份恢复共用的三层金额/退款/引用校验 |
+| 附件选择与压缩 | `app/attachment_picker.dart`、`app/attachment_picker_image_picker.dart` | `pickAttachmentImages`（相册一次多选、拍照单张；按顺序逐张压缩并回调，返回 `AttachmentPickOutcome{picked,added,failed,stoppedEarly,error}`；`debugAttachmentPickImagesOverride` 供测试注入）、`compressAttachmentImage`（纯函数，最长边 1600 / JPEG 80）。页面统一经 `pickAndAddAttachments` 调用，不得直接创建 `ImagePicker` |
 | 附件存储与备份管线 | `attachments/attachment_store.dart`、`backup/backup_archive.dart`、`backup/legacy_json_stream.dart`、`backup/backup_service.dart`、`backup/backup_storage_*.dart` | `AttachmentStore`——附件字节**唯一入口**（文件存储 + 导入暂存 + 孤儿回收 + 迁移期按需物化；生产 `FileAttachmentStore`、测试 `InMemoryAttachmentStore`），绘制层禁止自行拼附件路径或直接用 `File`；`packBackupArchiveToFile` / `unpackBackupArchiveFile`（流式 zip，附件 store 模式、逐条落盘）；`rewriteLegacyBackupJson`（旧版内嵌 base64 备份的前向事件流重写）。**恢复入口**：`BackupService.chooseBackupFile()`（自带 SAF 选择器，只回传 `PickedBackupFile{uri,name,size}`，不要用 `file_selector`——它会把整份文件读进内存）、`BackupService.stageBackupFile(uri)`（原生流式复制到缓存，返回 `StagedCacheFile{path,byteSize,owned}`，**只有 `owned` 才允许调用方删除**）、`availableBackupStorageBytes`（Android `StatFs` 解包空间预检）。旧库 `data_url` 的读取与回收在仓储层：`loadAttachmentDataUrl`/`attachmentIdsWithLegacyData`/`clearAttachmentDataUrl`、`hasLegacyAttachmentColumn`、`dropLegacyAttachmentData`（迁移完成后去列 + VACUUM），`loadAttachments` **只读元数据列** |
 | AI 对话查询工具 | `ai/ledger_query.dart`、`ai/ai_query_tool.dart`、`ai/ai_tool_schema.dart`、`ai/ai_ledger_snapshot.dart` | 通用交易筛选 `queryLedgerEntries`（`LedgerQuery`，有界查询使用 Top-K）；只读工具协议 `AiQueryTool` + 只含不可变 `AiLedgerSnapshot` 的 `AiToolContext`（另带 `currencyDisplay`，**工具层不读 `amount_format` 全局闸门**）+ `AiToolResult` + `AiResultDisplay`（sealed）+ typed Schema + 注册表 `buildAiQueryTools`。`AiToolSchema` 同时生成原生 Schema 与兼容提示词约束，`validateArguments` 统一归一化并回喂字段错误；交易展示 DTO 自带生成时交易/账户/分类/标签快照（**新增分析工具在此登记，并更新 `ai-tools.md`**） |
 | AI Agent 引擎 | `ai/ai_agent_engine.dart`、`ai/ai_native_tool_protocol.dart`、`ai/ai_prompt_tool_protocol.dart` | 双协议只读 Agent 状态机（结构化 `AiAgentMessage` / `AiAgentEvent`）；原生 Tool Calls 与兼容标记协议共用工具执行、轮次、重试和资源边界；原生正文逐事件下发，支持 cancellation token、断流保留和有界响应；`AiAgentCompleted` 携带真实工具调用统计，重试原因使用 typed enum；结构化传输入口为 `aiAgentStream` / `aiAgentComplete` |
@@ -257,3 +261,10 @@ Veri Fin 已有的**可复用 widget / 弹窗 helper / 对话框 / 纯函数**�
 - **改货币显示口径要补双向测试**：单币种 + 开关打开断言该处不出现单位（`find.textContaining('单位：')`），多币种账本断言单位仍在，见 `test/single_currency_unit_test.dart`；只测一侧会把收口做成隐藏过度。
 - 同一 UI 片段或逻辑在 **≥2 个文件**出现 → 立即抽共享件，变体用参数表达。
 - 删除/重命名可复用件 → 同步改本表与所有调用点。
+
+## 个人快速记账与精确期间
+
+- `quickEntryAccount`（`pages/quick_text_entry_sheet.dart`）：文字入口、数字键盘和详情页统一选择默认有效账户，否则回落首个可见账户；无账户使用账本本位币。
+- `QuickTextEntryResult.amount` 是可空整数最小货币单位；纯 `parseQuickEntryText` 仍解析主单位，弹层在返回前按账户币种转换一次；超出整数范围或舍入为零时不预填金额，保留原文备注。
+- `TransactionsPage.initialWindow` 接收精确 `DateWindow`，用于日常排行近 7 日下钻。按天入口优先；时间菜单或清空筛选解除窗口，期间箭头按窗口长度移动。较长范围标签与排序入口可换行，窄屏不溢出。
+- `reportCategoryShareStats` 与 `CategorySharePanel` 的合计使用整数本位币最小单位；仅图表坐标转换为 double。

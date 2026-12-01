@@ -55,7 +55,7 @@ Veri Fin 是一款仅面向 Android 的个人记账应用。没有账号、没�
 - **快速记账**：支出、收入、转账，支持多级分类、多标签、图片附件、退款和周期记账。
 - **账本与资产**：多账本隔离、多币种账户、离线汇率、信用账户、净资产与余额趋势。
 - **预算与看板**：总预算、分类预算、按日预算、自定义预算周期，以及日常、月度、年度多维分析。
-- **可选 AI**：用自己的 OpenAI 兼容端点记账、查询账目或识别截图；AI 只生成草稿，不会静默写入。
+- **可选 AI**：用自己的 OpenAI 兼容端点记账、查询账目或识别图片；AI 只生成草稿，不会静默写入。
 - **数据由你掌控**：账本保存在本地，支持加密备份、WebDAV、账单导入和本应用 CSV 导出。
 - **Android 原生体验**：桌面小组件、快捷磁贴、本地提醒、系统分享入口和应用锁。
 
@@ -65,9 +65,9 @@ Veri Fin 是一款仅面向 Android 的个人记账应用。没有账号、没�
 
 本仓库是 [yaarb55646/verifin](https://github.com/yaarb55646/verifin) 的个人分支，跟随上游 [LumiDesk/verifin](https://github.com/LumiDesk/verifin) 同步，日常开发分支为 `mine`。保留上游版权与 GPL-3.0-or-later 许可证。
 
-在上游能力之上，本 fork 额外提供：一句话记账（文字输入拆出金额与备注，可切换到数字键盘）、按分类名称自动匹配自定义与多级子分类、记账页子分类常驻面板、日常/年度分类占比与日常分类·标签排行（月度采用上游分类统计），以及分类级自定义记账关键词（SQLite schema v20）。功能入口、数据兼容约定、工具链与上游同步方法见 [个人分支维护手册](MY_FORK.md)。
+在上游能力之上，本 fork 额外提供：一句话记账（文字输入拆出金额与备注，可切换到数字键盘）、按分类名称自动匹配自定义与多级子分类、记账页子分类常驻面板、日常/年度分类占比与日常分类·标签排行（月度采用上游分类统计），以及分类级自定义记账关键词（SQLite schema v22，保留旧 v20 关键词）。功能入口、数据兼容约定、工具链与上游同步方法见 [个人分支维护手册](MY_FORK.md)。
 
-个人 APK 在 [Build APK (mine)](https://github.com/yaarb55646/verifin/actions/workflows/mine-build.yml) 手动构建，运行结束后从 Artifacts 下载；推送 `mine` 仅同步源码，不会自动生成 APK 或发布版本。应用内「检查更新」只查询上游正式 Release 并跳转浏览器，不提供个人包。个人数据库为 v20、上游仍为 v19，不应直接安装上游 APK 覆盖个人版；请备份后安装个人构建更新。
+个人 APK 在 [Build APK (mine)](https://github.com/yaarb55646/verifin/actions/workflows/mine-build.yml) 手动构建，运行结束后从 Artifacts 下载；推送 `mine` 仅同步源码，不会自动生成 APK 或发布版本。应用内「检查更新」只查询上游正式 Release 并跳转浏览器，不提供个人包。个人数据库为 v22、当前对齐的上游为 v21，不应直接安装上游 APK 覆盖个人版；请备份后安装个人构建更新。
 
 ## 技术栈
 
@@ -77,7 +77,7 @@ Veri Fin 是一款仅面向 Android 的个人记账应用。没有账号、没�
 | 界面 | Material 3、`fl_chart`、`anchored_menu`，可选液态玻璃底栏 |
 | 数据 | SQLite（`sqflite`）、SharedPreferences、分层数据库迁移 |
 | 备份与安全 | AES-GCM + PBKDF2、流式 ZIP、WebDAV、Android SAF |
-| AI 与 OCR | OpenAI 兼容端点、原生 Tool Calls、端上 ML Kit OCR |
+| AI | OpenAI 兼容端点、原生 Tool Calls、图片输入 |
 | Android 集成 | Jetpack Glance 小组件、本地通知、快捷磁贴、MethodChannel |
 
 ## 下载

@@ -45,7 +45,7 @@ class _CategorySharePanelState extends State<CategorySharePanel> {
       type: _type,
       showSubcategories: _showSubcategories,
     ).where((stat) => stat.amount > 0).toList(growable: false);
-    final total = stats.fold<double>(0, (sum, stat) => sum + stat.amount);
+    final total = stats.fold<int>(0, (sum, stat) => sum + stat.amount);
     final palette = <Color>[
       theme.colorScheme.primary,
       veriSemantic(context, veriBlue),
@@ -114,7 +114,7 @@ class _CategorySharePanelState extends State<CategorySharePanel> {
                     for (final (index, stat) in stats.indexed)
                       VeriDonutSegment(
                         label: labelFor(stat),
-                        value: stat.amount,
+                        value: stat.amount.toDouble(),
                         color: palette[index % palette.length],
                       ),
                   ],

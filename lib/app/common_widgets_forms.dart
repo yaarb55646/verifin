@@ -286,44 +286,63 @@ class CompactSwitchRow extends StatelessWidget {
 }
 
 /// 在执行耗时任务期间显示不可关闭的加载对话框,任务结束后自动关闭并返回结果。
-/// 用于图片裁剪等短时重计算,避免用户以为程序卡死。
+/// 用于图片裁剪、批量添加附件等短时重计算,避免用户以为程序卡死。
+///
+/// 需要按进度更新文案时传 [progressMessage]；它优先于 [message]，对话框会在
+/// 每次值变化时重建正文。
 Future<T> runWithLoadingDialog<T>({
   required BuildContext context,
   required Future<T> Function() task,
   String? message,
+  ValueListenable<String>? progressMessage,
 }) async {
   final resolvedMessage =
       message ?? AppLocalizations.of(context).commonProcessing;
   final navigator = Navigator.of(context, rootNavigator: true);
-  var dialogOpen = true;
-  unawaited(
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      useRootNavigator: true,
-      builder: (context) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          content: Row(
-            children: <Widget>[
-              const SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2.6),
-              ),
-              const SizedBox(width: 14),
-              Expanded(child: Text(resolvedMessage)),
-            ],
-          ),
+  final route = DialogRoute<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => PopScope(
+      canPop: false,
+      child: AlertDialog(
+        content: Row(
+          children: <Widget>[
+            const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2.6),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: progressMessage == null
+                  ? Text(resolvedMessage)
+                  : ValueListenableBuilder<String>(
+                      valueListenable: progressMessage,
+                      builder: (context, value, _) => Text(value),
+                    ),
+            ),
+          ],
         ),
       ),
-    ).whenComplete(() => dialogOpen = false),
+    ),
   );
+  final pushed = navigator.push<void>(route);
   try {
     return await task();
   } finally {
-    if (dialogOpen && navigator.mounted) {
-      navigator.pop();
+    // 按路由身份关闭本次 loading：期间若有其它入口推入了页面，不能用
+    // `navigator.pop()` 把别人的路由弹掉（分享/小组件入口会触发这种竞争）。
+    // 任务极快时 pushed 可能还没把 route 标为 active，等它注册后再关。
+    if (route.isActive) {
+      navigator.removeRoute(route);
+    } else {
+      unawaited(
+        pushed.whenComplete(() {
+          if (route.isActive) {
+            navigator.removeRoute(route);
+          }
+        }),
+      );
     }
   }
 }

@@ -411,8 +411,8 @@ void main() {
 
       final backup = source.exportDataJson();
       final root = jsonDecode(backup) as Map<String, dynamic>;
-      // v4：分类/标签带 bookId（账本内数据）。
-      expect(root['version'], 4);
+      // v6：金额改存 minor unit 整数（分/元/厘）；日期仍存日历日键 + 当日秒偏移。
+      expect(root['version'], 6);
       final data = root['data'] as Map<String, dynamic>;
       expect(data['exchangeRates'], hasLength(1));
       expect(data['currencyFractionStyle'], isNotNull);
@@ -437,6 +437,8 @@ void main() {
       expect(restoredEntry.accountAmount, 10);
       expect(restoredEntry.baseAmount, 72);
       expect(restoredEntry.conversionSource, ConversionSource.imported);
+      // 日期走日历日键 + 当日秒偏移，导出→导入往返后墙钟时间不变。
+      expect(restoredEntry.occurredAt, DateTime(2026, 7, 2, 12));
       expect(target.exchangeRates.single.currencyCode, 'USD');
       expect(target.exchangeRates.single.rateToBase, 7.2);
       expect(target.exchangeRates.single.source, ExchangeRateSource.imported);
@@ -496,9 +498,10 @@ void main() {
       );
       expect(controller.accounts.single.currencyCode, 'CNY');
       final entry = controller.entries.single;
-      expect(entry.amount, 12.34);
-      expect(entry.accountAmount, 12.34);
-      expect(entry.baseAmount, 12.34);
+      // v1 备份金额是主单位 double，导入时按币种（CNY）换算成 minor unit 整数。
+      expect(entry.amount, 1234);
+      expect(entry.accountAmount, 1234);
+      expect(entry.baseAmount, 1234);
       expect(entry.conversionSource, ConversionSource.legacy);
       expect(controller.exchangeRates, isEmpty);
 
@@ -572,148 +575,155 @@ void main() {
     target.dispose();
   });
 
-  test('sample backup imports into controller', () async {
-    final rawJson = File('docs/fixtures/sample-backup.json').readAsStringSync();
-    final controller = await makeController();
+  for (final sampleFile in [
+    'docs/fixtures/sample-backup.json',
+    'test/fixtures/legacy_sample_backup_v2.json',
+  ]) {
+    test('$sampleFile imports into controller', () async {
+      final rawJson = File(sampleFile).readAsStringSync();
+      final controller = await makeController();
 
-    await controller.importDataJson(rawJson);
+      await controller.importDataJson(rawJson);
 
-    expect(controller.accounts.length, greaterThanOrEqualTo(9));
-    expect(controller.entries.length, greaterThanOrEqualTo(20));
-    expect(controller.accountGroups.length, greaterThanOrEqualTo(4));
-    // 旧备份（v2）的分类/标签是全局的：导入时展开成每个账本各一份，id 重新随机
-    // 生成，因此断言一律按名称/层级，不写死 id。
-    final coffee = controller.categories.firstWhere(
-      (category) => category.label == '咖啡',
-    );
-    // 多级分类：样例中「咖啡」是「餐饮」的子分类，导入后层级应保留。
-    expect(controller.categoryById(coffee.parentId!).label, '餐饮');
-    expect(controller.categoryById(coffee.parentId!).keywords, ['包子', '面条']);
-    // 两个账本（默认 + 旅行）各有一份分类副本。
-    expect(
-      controller
-          .categoriesForBook('book_travel')
-          .any((category) => category.label == '餐饮'),
-      isTrue,
-    );
-    expect(
-      controller.childCategories(coffee.parentId!).map((c) => c.label),
-      contains('咖啡'),
-    );
-    // 标签系统：样例含标签，且首条交易带标签，导入后应保留（标签 id 同样重新生成，
-    // 按引用关系断言）。
-    expect(controller.tags.map((t) => t.label), contains('工作餐'));
-    final workMealTag = controller.tags.firstWhere((t) => t.label == '工作餐');
-    expect(
-      controller.entries.firstWhere((e) => e.id == 'entry_20260703_001').tagIds,
-      contains(workMealTag.id),
-    );
-    // 图片附件：样例首条交易带一张附件，导入后应能读回。
-    expect(controller.attachmentCountForEntry('entry_20260703_001'), 1);
-    // 周期记账：样例含每月房租规则，导入后应能读回。
-    expect(controller.recurringRules.map((r) => r.note), contains('房租'));
-    final usdAccount = controller.accounts.firstWhere(
-      (account) => account.id == 'acc_usd_cash',
-    );
-    expect(usdAccount.currencyCode, 'USD');
-    final usdExpense = controller.entries.firstWhere(
-      (entry) => entry.id == 'entry_usd_expense_001',
-    );
-    expect(usdExpense.currencyCode, 'USD');
-    expect(usdExpense.accountAmount, 10);
-    expect(usdExpense.baseAmount, 72);
-    expect(usdExpense.refundedBaseAmount, 14.4);
-    final crossTransfer = controller.entries.firstWhere(
-      (entry) => entry.id == 'entry_cross_transfer_001',
-    );
-    expect(crossTransfer.accountAmount, 720);
-    expect(crossTransfer.toAccountAmount, 100);
-    expect(controller.exchangeRates.single.currencyCode, 'USD');
-    expect(controller.exchangeRates.single.rateToBase, 7.2);
-    // 设备偏好：样例含默认账户、记一笔按钮行为、金额小数位风格、自动识别开关、首页指标
-    // 配置，导入后应读回。
-    expect(controller.defaultAccountId, 'acc_alipay');
-    expect(controller.fabActionMode, FabActionMode.manualTapAiLongPress);
-    expect(controller.currencyFractionStyle, CurrencyFractionStyle.standard);
-    expect(controller.autoSuggestEnabled, isFalse);
-    expect(controller.homeTrendConfig.title, '本月概览');
-    expect(controller.homeTrendConfig.series, HomeTrendSeries.net);
-    // 转账手续费：样例转账带 fee，导入后应保留。
-    expect(
-      controller.entries.firstWhere((e) => e.id == 'entry_20260703_003').fee,
-      2.0,
-    );
-    // 报销/退款：样例首条支出标记待报销并部分退款，净额应为 28.5 - 8.5 = 20。
-    final reimbursed = controller.entries.firstWhere(
-      (e) => e.id == 'entry_20260703_001',
-    );
-    expect(reimbursed.reimbursable, isTrue);
-    expect(reimbursed.netAmount, 20.0);
-    // 样例带一条关联退款条目（新格式：refundOf + settledAt），导入后应能读回。
-    final sampleRefunds = controller.refundsForEntry('entry_20260703_001');
-    expect(sampleRefunds.length, 1);
-    expect(sampleRefunds.single.amount, 8.5);
-    expect(sampleRefunds.single.settledAt, isNotNull);
-    // 预算外支出：样例含一笔标记「不计入预算」的代付，导入后应保留；
-    // 同账本其余未标记的交易不受影响。
-    final excluded = controller.entries.firstWhere(
-      (e) => e.id == 'entry_20260702_003',
-    );
-    expect(excluded.excludedFromBudget, isTrue);
-    expect(reimbursed.excludedFromBudget, isFalse);
-    // 分类预算键里嵌的是分类 id（导入后重新随机生成），按导入后的 餐饮 id 取。
-    expect(
-      controller.categoryBudget(DateTime(2026, 7), coffee.parentId!),
-      greaterThan(0),
-    );
-    // 默认预算（每月自动沿用）：样例带默认月预算与分类默认预算，导入后应读回。
-    expect(controller.defaultMonthlyBudget, 6000);
-    expect(controller.defaultCategoryBudget(coffee.parentId!), 1100);
-    // 未设单月覆盖的月份沿用默认月预算。
-    expect(controller.monthlyBudget(DateTime(2026, 9)), 6000);
-    expect(
-      controller.isAssetSectionCollapsed(
-        mode: AssetAccountViewMode.type,
-        sectionId: AccountType.investment.name,
-      ),
-      isTrue,
-    );
-    expect(
-      controller
-          .sortedAssetSections<String>(
-            mode: AssetAccountViewMode.type,
-            sections: AccountType.values.map((type) => type.name).toList(),
-            idOf: (section) => section,
-          )
-          .first,
-      AccountType.onlinePayment.name,
-    );
-    expect(controller.profile.occupation, '产品设计师');
-    final creditAccount = controller.accounts.firstWhere(
-      (account) => account.id == 'acc_credit',
-    );
-    expect(creditAccount.cardLast4, '8321');
-    // 信用卡账期：样例信用卡设了账单日/还款日，导入后应保留。
-    expect(creditAccount.statementDay, 5);
-    expect(creditAccount.dueDay, 25);
-    expect(controller.enabledPanelIds(PanelPageKind.home), <String>[
-      'trend',
-      'budget',
-      'recent',
-    ]);
-    expect(controller.enabledPanelIds(PanelPageKind.reportsMonthly), <String>[
-      // summary / category_stats 是样例备份没有的面板：归一化按它们在目录里的
-      // 位置插入，而不是一律追加到末尾（daily_trend 在样例里是关闭的，不出现；
-      // category_ring / category_rank / tag_stats 已随排行卡合并下线、
-      // monthly_structure 已随月度趋势面板移除，都会被丢弃）。
-      'summary',
-      'budget_execution',
-      'category_stats',
-      'ranking',
-    ]);
+      expect(controller.accounts.length, greaterThanOrEqualTo(9));
+      expect(controller.entries.length, greaterThanOrEqualTo(20));
+      expect(controller.accountGroups.length, greaterThanOrEqualTo(4));
+      // 同时验证当前 v6 样例与冻结的旧 v2 样例；旧版全局分类会展开成账本副本，
+      // 因此按名称/层级验证，不依赖生成的 id。
+      final coffee = controller.categories.firstWhere(
+        (category) => category.label == '咖啡',
+      );
+      // 多级分类：样例中「咖啡」是「餐饮」的子分类，导入后层级应保留。
+      expect(controller.categoryById(coffee.parentId!).label, '餐饮');
+      expect(controller.categoryById(coffee.parentId!).keywords, ['包子', '面条']);
+      // 两个账本（默认 + 旅行）各有一份分类副本。
+      expect(
+        controller
+            .categoriesForBook('book_travel')
+            .any((category) => category.label == '餐饮'),
+        isTrue,
+      );
+      expect(
+        controller.childCategories(coffee.parentId!).map((c) => c.label),
+        contains('咖啡'),
+      );
+      // 标签系统：样例含标签，且首条交易带标签，导入后应保留（标签 id 同样重新生成，
+      // 按引用关系断言）。
+      expect(controller.tags.map((t) => t.label), contains('工作餐'));
+      final workMealTag = controller.tags.firstWhere((t) => t.label == '工作餐');
+      expect(
+        controller.entries
+            .firstWhere((e) => e.id == 'entry_20260703_001')
+            .tagIds,
+        contains(workMealTag.id),
+      );
+      // 图片附件：样例首条交易带一张附件，导入后应能读回。
+      expect(controller.attachmentCountForEntry('entry_20260703_001'), 1);
+      // 周期记账：样例含每月房租规则，导入后应能读回。
+      expect(controller.recurringRules.map((r) => r.note), contains('房租'));
+      final usdAccount = controller.accounts.firstWhere(
+        (account) => account.id == 'acc_usd_cash',
+      );
+      expect(usdAccount.currencyCode, 'USD');
+      final usdExpense = controller.entries.firstWhere(
+        (entry) => entry.id == 'entry_usd_expense_001',
+      );
+      expect(usdExpense.currencyCode, 'USD');
+      expect(usdExpense.accountAmount, 1000);
+      expect(usdExpense.baseAmount, 7200);
+      expect(usdExpense.refundedBaseAmount, 1440);
+      final crossTransfer = controller.entries.firstWhere(
+        (entry) => entry.id == 'entry_cross_transfer_001',
+      );
+      expect(crossTransfer.accountAmount, 72000);
+      expect(crossTransfer.toAccountAmount, 10000);
+      expect(controller.exchangeRates.single.currencyCode, 'USD');
+      expect(controller.exchangeRates.single.rateToBase, 7.2);
+      // 设备偏好：样例含默认账户、记一笔按钮行为、金额小数位风格、自动识别开关、首页指标
+      // 配置，导入后应读回。
+      expect(controller.defaultAccountId, 'acc_alipay');
+      expect(controller.fabActionMode, FabActionMode.manualTapAiLongPress);
+      expect(controller.currencyFractionStyle, CurrencyFractionStyle.standard);
+      expect(controller.autoSuggestEnabled, isFalse);
+      expect(controller.homeTrendConfig.title, '本月概览');
+      expect(controller.homeTrendConfig.series, HomeTrendSeries.net);
+      // 转账手续费：样例转账带 fee，导入后应保留。
+      expect(
+        controller.entries.firstWhere((e) => e.id == 'entry_20260703_003').fee,
+        200,
+      );
+      // 报销/退款：样例首条支出标记待报销并部分退款，净额应为 28.5 - 8.5 = 20。
+      final reimbursed = controller.entries.firstWhere(
+        (e) => e.id == 'entry_20260703_001',
+      );
+      expect(reimbursed.reimbursable, isTrue);
+      expect(reimbursed.netAmount, 2000);
+      // 样例带一条关联退款条目（新格式：refundOf + settledAt），导入后应能读回。
+      final sampleRefunds = controller.refundsForEntry('entry_20260703_001');
+      expect(sampleRefunds.length, 1);
+      expect(sampleRefunds.single.amount, 850);
+      expect(sampleRefunds.single.settledAt, isNotNull);
+      // 预算外支出：样例含一笔标记「不计入预算」的代付，导入后应保留；
+      // 同账本其余未标记的交易不受影响。
+      final excluded = controller.entries.firstWhere(
+        (e) => e.id == 'entry_20260702_003',
+      );
+      expect(excluded.excludedFromBudget, isTrue);
+      expect(reimbursed.excludedFromBudget, isFalse);
+      // 分类预算键里嵌的是分类 id（导入后重新随机生成），按导入后的 餐饮 id 取。
+      expect(
+        controller.categoryBudget(DateTime(2026, 7), coffee.parentId!),
+        greaterThan(0),
+      );
+      // 默认预算（每月自动沿用）：样例带默认月预算与分类默认预算，导入后应读回。
+      expect(controller.defaultMonthlyBudget, 600000);
+      expect(controller.defaultCategoryBudget(coffee.parentId!), 110000);
+      // 未设单月覆盖的月份沿用默认月预算。
+      expect(controller.monthlyBudget(DateTime(2026, 9)), 600000);
+      expect(
+        controller.isAssetSectionCollapsed(
+          mode: AssetAccountViewMode.type,
+          sectionId: AccountType.investment.name,
+        ),
+        isTrue,
+      );
+      expect(
+        controller
+            .sortedAssetSections<String>(
+              mode: AssetAccountViewMode.type,
+              sections: AccountType.values.map((type) => type.name).toList(),
+              idOf: (section) => section,
+            )
+            .first,
+        AccountType.onlinePayment.name,
+      );
+      expect(controller.profile.occupation, '产品设计师');
+      final creditAccount = controller.accounts.firstWhere(
+        (account) => account.id == 'acc_credit',
+      );
+      expect(creditAccount.cardLast4, '8321');
+      // 信用卡账期：样例信用卡设了账单日/还款日，导入后应保留。
+      expect(creditAccount.statementDay, 5);
+      expect(creditAccount.dueDay, 25);
+      expect(controller.enabledPanelIds(PanelPageKind.home), <String>[
+        'trend',
+        'budget',
+        'recent',
+      ]);
+      expect(controller.enabledPanelIds(PanelPageKind.reportsMonthly), <String>[
+        // summary / category_stats 是样例备份没有的面板：归一化按它们在目录里的
+        // 位置插入，而不是一律追加到末尾（daily_trend 在样例里是关闭的，不出现；
+        // category_ring / category_rank / tag_stats 已随排行卡合并下线、
+        // monthly_structure 已随月度趋势面板移除，都会被丢弃）。
+        'summary',
+        'budget_execution',
+        'category_stats',
+        'ranking',
+      ]);
 
-    controller.dispose();
-  });
+      controller.dispose();
+    });
+  }
 
   test('拒绝导入非本应用的合法 JSON，且不清空现有数据', () async {
     final controller = await makeController();
@@ -761,8 +771,8 @@ void main() {
       }),
     );
 
-    expect(controller.monthlyBudget(DateTime(2026, 7)), 3000);
-    expect(controller.categoryBudget(DateTime(2026, 7), 'dining'), 450);
+    expect(controller.monthlyBudget(DateTime(2026, 7)), 300000);
+    expect(controller.categoryBudget(DateTime(2026, 7), 'dining'), 45000);
     controller.dispose();
   });
 }

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 20,
+  "statements": [
+    "CREATE TABLE account_groups (\n      id TEXT PRIMARY KEY,\n      book_id TEXT NOT NULL,\n      name TEXT NOT NULL,\n      sort_order INTEGER NOT NULL\n    )",
+    "CREATE TABLE accounts (\n      id TEXT PRIMARY KEY,\n      book_id TEXT NOT NULL,\n      name TEXT NOT NULL,\n      type TEXT NOT NULL,\n      group_id TEXT,\n      initial_balance REAL NOT NULL,\n      currency_code TEXT NOT NULL DEFAULT 'CNY',\n      icon_code TEXT NOT NULL,\n      note TEXT NOT NULL,\n      include_in_assets INTEGER NOT NULL,\n      hidden INTEGER NOT NULL,\n      card_last4 TEXT NOT NULL,\n      card_number TEXT NOT NULL DEFAULT '',\n      card_last4_follows INTEGER NOT NULL DEFAULT 1,\n      credit_limit REAL,\n      sort_order INTEGER NOT NULL,\n      statement_day INTEGER,\n      due_day INTEGER\n    )",
+    "CREATE TABLE attachments (\n      id TEXT PRIMARY KEY,\n      entry_id TEXT NOT NULL,\n      sort_order INTEGER NOT NULL,\n      mime_type TEXT NOT NULL DEFAULT 'image/jpeg',\n      byte_size INTEGER NOT NULL DEFAULT 0,\n      data_url TEXT\n    )",
+    "CREATE TABLE categories (\n      id TEXT PRIMARY KEY,\n      book_id TEXT NOT NULL,\n      label TEXT NOT NULL,\n      type TEXT NOT NULL,\n      icon_code TEXT NOT NULL,\n      sort_order INTEGER NOT NULL,\n      parent_id TEXT,\n      category_key TEXT\n    )",
+    "CREATE TABLE category_budgets (\n      scope_key TEXT PRIMARY KEY,\n      amount REAL NOT NULL\n    )",
+    "CREATE TABLE daily_budgets (\n      scope_key TEXT PRIMARY KEY,\n      amount REAL NOT NULL\n    )",
+    "CREATE TABLE entries (\n      id TEXT PRIMARY KEY,\n      book_id TEXT NOT NULL,\n      type TEXT NOT NULL,\n      amount REAL NOT NULL,\n      currency_code TEXT NOT NULL DEFAULT 'CNY',\n      account_amount REAL,\n      to_account_amount REAL,\n      base_amount REAL NOT NULL DEFAULT 0,\n      conversion_source TEXT NOT NULL DEFAULT 'legacy',\n      category_id TEXT NOT NULL,\n      account_id TEXT NOT NULL,\n      to_account_id TEXT,\n      note TEXT NOT NULL,\n      occurred_date TEXT NOT NULL,\n      occurred_time INTEGER NOT NULL DEFAULT 0,\n      tag_ids TEXT,\n      fee REAL NOT NULL DEFAULT 0,\n      reimbursable INTEGER NOT NULL DEFAULT 0,\n      excluded_from_budget INTEGER NOT NULL DEFAULT 0,\n      refunded_amount REAL NOT NULL DEFAULT 0,\n      refund_of TEXT,\n      settled_date TEXT\n    )",
+    "CREATE TABLE exchange_rates (\n      id TEXT PRIMARY KEY,\n      book_id TEXT NOT NULL,\n      base_currency_code TEXT NOT NULL,\n      currency_code TEXT NOT NULL,\n      effective_date TEXT NOT NULL,\n      rate_to_base REAL NOT NULL,\n      source TEXT NOT NULL,\n      created_at INTEGER NOT NULL,\n      updated_at INTEGER NOT NULL,\n      UNIQUE (book_id, base_currency_code, currency_code, effective_date)\n    )",
+    "CREATE TABLE ledger_books (\n      id TEXT PRIMARY KEY,\n      name TEXT NOT NULL,\n      created_at INTEGER NOT NULL,\n      is_default INTEGER NOT NULL,\n      base_currency_code TEXT NOT NULL DEFAULT 'CNY',\n      currency_setup_status TEXT NOT NULL DEFAULT 'legacyUnconfirmed',\n      sort_order INTEGER NOT NULL\n    )",
+    "CREATE TABLE monthly_budgets (\n      scope_key TEXT PRIMARY KEY,\n      amount REAL NOT NULL\n    )",
+    "CREATE TABLE recurring_rules (\n      id TEXT PRIMARY KEY,\n      book_id TEXT NOT NULL,\n      type TEXT NOT NULL,\n      amount REAL NOT NULL,\n      currency_code TEXT NOT NULL DEFAULT 'CNY',\n      account_amount REAL,\n      to_account_amount REAL,\n      base_amount REAL NOT NULL DEFAULT 0,\n      rate_policy TEXT NOT NULL DEFAULT 'fixedAmounts',\n      category_id TEXT NOT NULL,\n      account_id TEXT NOT NULL,\n      to_account_id TEXT,\n      note TEXT NOT NULL,\n      frequency TEXT NOT NULL,\n      start_date TEXT NOT NULL,\n      next_run_date TEXT NOT NULL,\n      active INTEGER NOT NULL,\n      sort_order INTEGER NOT NULL\n    )",
+    "CREATE TABLE tags (\n      id TEXT PRIMARY KEY,\n      book_id TEXT NOT NULL,\n      label TEXT NOT NULL,\n      sort_order INTEGER NOT NULL\n    )",
+    "CREATE INDEX idx_account_groups_book ON account_groups (book_id)",
+    "CREATE INDEX idx_accounts_book ON accounts (book_id)",
+    "CREATE INDEX idx_attachments_entry ON attachments (entry_id)",
+    "CREATE INDEX idx_categories_book ON categories (book_id)",
+    "CREATE UNIQUE INDEX idx_categories_key ON categories (book_id, category_key)",
+    "CREATE UNIQUE INDEX idx_categories_unique ON categories (book_id, label, type, IFNULL(parent_id, ''))",
+    "CREATE INDEX idx_entries_book ON entries (book_id)",
+    "CREATE INDEX idx_entries_occurred ON entries (occurred_date, occurred_time)",
+    "CREATE INDEX idx_exchange_rates_book_currency_date ON exchange_rates (book_id, currency_code, effective_date)",
+    "CREATE INDEX idx_tags_book ON tags (book_id)",
+    "CREATE UNIQUE INDEX idx_tags_unique ON tags (book_id, label)"
+  ]
+}

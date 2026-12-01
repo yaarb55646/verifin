@@ -101,7 +101,7 @@ void main() {
     final entry = controller.entries.single;
     expect(entry.type, EntryType.expense);
     expect(entry.categoryId, lunch.id);
-    expect(entry.amount, 10.25);
+    expect(entry.amount, 1025);
     expect(entry.note, '午餐');
   });
 
@@ -133,7 +133,7 @@ void main() {
         id: 'history',
         bookId: controller.activeBook.id,
         type: EntryType.income,
-        amount: 10.25,
+        amount: 1025,
         categoryId: income.id,
         accountId: '',
         note: '之前收入',

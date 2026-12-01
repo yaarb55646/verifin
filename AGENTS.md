@@ -234,6 +234,7 @@ dart run scripts/widget_previews.dart
 - 两种 release 都开启 R8 代码压缩与资源裁剪。新增依赖若使用反射，必须同步检查 `android/app/proguard-rules.pro`；OCR、通知等问题可能只在 release/R8 下暴露。
 - `play` flavor 移除 `USE_EXACT_ALARM`，保留可申请的 `SCHEDULE_EXACT_ALARM` 并在无授权时回退；检查更新入口通过 `kUpdateCheckEnabled` 隐藏（GitHub flavor 保留：只查询版本并跳转 Release 页面，应用内不下载、不安装 APK，不申请安装未知应用权限）。渠道差异放在 flavor Manifest 或构建开关中表达。
 - CI 创建 GitHub **预发布**且不标记 Latest；真机验收通过后再由维护者手动提升为正式版。Release 使用项目内稳定 keystore；不要替换、重生成或泄露签名材料。
+- `.github/workflows/telegram-release.yml` 在预发布提升为正式版（`release: released`）或手动触发时，把版本公告发到 Telegram 社区群：bot token 存 `TELEGRAM_BOT_TOKEN`（secret），目标群与话题存 `TELEGRAM_CHAT_ID` / `TELEGRAM_THREAD_ID`（repository variables，缺省 `@verifin_app` 与群的默认话题）。凭证缺失时只打印 notice 并跳过，不让门禁变红。
 
 **发版必须得到用户明确授权。** 打标签会推送远端并触发 CI，不能自行执行。实际顺序如下：
 
@@ -242,7 +243,7 @@ dart run scripts/widget_previews.dart
 3. 准备 `docs/release-notes/vX.Y.Z.md`（Release 正文），提交文档变更，确认当前分支是 `main` 且工作树干净。此流程适用于维护者正式发版，不用于个人 `mine` 源码同步。
 4. 运行发布脚本，参数可取 `patch`、`minor`、`major` 或显式版本号（如 `1.2.3`）：`dart run scripts/publish.dart patch`。脚本会再次校验「本机 Flutter 版本 == CI 固定版本」，不一致直接失败（analyzer 的 lint 集合随版本变化，本地绿不代表 CI 绿）；`--dry-run` 只打印将要执行的步骤。
 5. 脚本创建 `release/vX.Y.Z` 分支，更新版本并执行格式化、依赖安装、analyze、test；提交后通过 GitHub CLI 创建 PR、等待检查并合并，再推送标签触发 APK/AAB 预发布。该脚本需要已安装并认证的 `gh`；缺失时不执行、不自行安装。
-6. 下载 CI 生成的预发布 APK 真机验收；通过后在 GitHub 上把该 Release **提升为正式版并标记 Latest**（`prerelease` 去掉），同时用 `--notes-file` 重写说明：删掉开头的「⚠️ 预发布（待验证）」与结尾「仍为预发布」两段，保留版本内容与覆盖安装提示。
+6. 下载 CI 生成的预发布 APK 真机验收；通过后在 GitHub 上把该 Release **提升为正式版并标记 Latest**（`prerelease` 去掉），同时用 `--notes-file` 重写说明：删掉开头的「⚠️ 预发布（待验证）」与结尾「仍为预发布」两段，保留版本内容与覆盖安装提示。提升后核对 Telegram 公告 run 是否成功；GitHub 未触发 `released` 事件时用 `gh workflow run telegram-release.yml -f tag=vX.Y.Z` 补发。
 7. 清理没被提升的预发布（见下）。
 
 **Release 标题与说明（规范）：**

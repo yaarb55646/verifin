@@ -9,8 +9,8 @@
 | 个人仓库 / origin | `https://github.com/yaarb55646/verifin` |
 | 开发分支 | `mine`；`main` 仅作上游镜像 |
 | 上游 / upstream | `https://github.com/LumiDesk/verifin` |
-| 当前对齐的上游源码 | `64f78f7`（v1.21.1：全局自动保存与统一触感反馈） |
-| 应用版本 | `1.21.1+189`，随上游带入，不代表个人发版 |
+| 当前对齐的上游源码 | `eb931396`（包含 v1.21.2 液态玻璃预览修复及其后的依赖更新） |
+| 应用版本 | `1.21.2+190`，随上游带入，不代表个人发版 |
 | 数据库 | 个人 SQLite v20；该上游提交仍为 v19 |
 | Android applicationId | `top.talyra42.verifin` |
 | 许可证 | GPL-3.0-or-later，保留上游版权与 LICENSE |
@@ -82,13 +82,13 @@ flutter analyze
 flutter test
 ```
 
-`pubspec.yaml` 与 `pubspec.lock` 跟随此次对齐的上游版本；依赖安装后检查 lock 差异，不手改锁文件、不顺手升级。测试通过不能替代 Android 构建：图片、压缩、偏好、SQLite、通知和生物识别等依赖还需 release/R8 验证。
+`pubspec.yaml` 跟随此次对齐的上游版本；`pubspec.lock` 由固定 Flutter 3.47.2 的 `flutter pub get` 解析。相对该上游锁文件，当前锁文件将 SDK 固定的 `test_api` 从 0.7.14 调整为 0.7.12，并移除不再被依赖的 `listen`，其余包版本保持一致。依赖安装后检查 lock 差异，不手改锁文件、不顺手升级。测试通过不能替代 Android 构建：图片、压缩、偏好、SQLite、通知和生物识别等依赖还需 release/R8 验证。
 
 新增兼容回归在 `test/monthly_panel_compatibility_test.dart`（冷启动、备份恢复、开关/排序、新旧共存与幂等）和 `test/suishouji_keywords_compatibility_test.dart`（真实 fixture 预览零写入、分类复用及关键词保留）。当前分支的测试结果以本轮执行输出为准，不把旧运行记录当作新版本通过证明。
 
 本地诊断使用 `--flavor diagnostic` 隔离用户数据。正式交付由 CI 构建；同步源码不等于已有可验收 APK。界面截图说明见 [截图目录](docs/screenshots/README.md)。
 
-当前仍有待修复的导入缺陷：[L17 · 不完整随手记 xlsx 可能静默漏导入](docs/dev/known-limitations.md#l17--不完整的随手记-xlsx-可能漏导入整张工作表且不报错)。原有测试通过不代表覆盖此异常输入；复现方法和修复要求以该条目为准。
+当前仍有待修复的导入缺陷：[L18 · 不完整随手记 xlsx 可能静默漏导入](docs/dev/known-limitations.md#l18--不完整的随手记-xlsx-可能漏导入整张工作表且不报错)。原有测试通过不代表覆盖此异常输入；复现方法和修复要求以该条目为准。
 
 ## 个人 APK 与更新边界
 

@@ -129,6 +129,10 @@ flutter test integration_test/ -d <device-id> --flavor diagnostic
 debug 支持 hot reload；最终图形/OCR/插件行为必须另外用 release/R8 检查。
 同一工作区的 `flutter test`、`flutter pub get` 与 Android 构建必须顺序执行：它们会更新
 插件注册文件和依赖元数据，并行运行可能让 release 编译误引用 integration_test 插件。
+测试或依赖解析后首次构建 release 时不要加 `--no-pub`：让 Flutter 按 release 模式重新生成
+插件注册文件，排除测试专用插件。若 `GeneratedPluginRegistrant.java` 引用了找不到的
+`IntegrationTestPlugin`，先停止同工作区的其他 Flutter 任务，再用不带 `--no-pub` 的
+release 构建命令重新生成；不要手改注册文件，也不要为此把测试插件加入生产依赖。
 用户明确要求在正式应用目录调试时使用 `--flavor github`，先核对签名/版本号；不得为
 解决签名不一致卸载正式应用。GitHub/Play 的发布差异仍以 AGENTS 为准。
 

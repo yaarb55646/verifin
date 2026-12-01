@@ -67,7 +67,7 @@ Veri Fin 是一款仅面向 Android 的个人记账应用。没有账号、没�
 
 在上游能力之上，本 fork 额外提供：一句话记账（文字输入拆出金额与备注，可切换到数字键盘）、按分类名称自动匹配自定义与多级子分类、记账页子分类常驻面板、日常/年度分类占比与日常分类·标签排行（月度采用上游分类统计），以及分类级自定义记账关键词（SQLite schema v22，保留旧 v20 关键词）。功能入口、数据兼容约定、工具链与上游同步方法见 [个人分支维护手册](MY_FORK.md)。
 
-个人 APK 在 [Build APK (mine)](https://github.com/yaarb55646/verifin/actions/workflows/mine-build.yml) 手动构建，运行结束后从 Artifacts 下载；推送 `mine` 仅同步源码，不会自动生成 APK 或发布版本。应用内「检查更新」只查询上游正式 Release 并跳转浏览器，不提供个人包。个人数据库为 v22、当前对齐的上游为 v21，不应直接安装上游 APK 覆盖个人版；请备份后安装个人构建更新。
+个人 APK 在 [Build APK (mine)](https://github.com/yaarb55646/verifin/actions/workflows/mine-build.yml) 手动构建，运行结束后从 Artifacts 下载；当前 `1.22.4+195` 产物、摘要与验收范围见 [当前个人验收包](MY_FORK.md#当前个人验收包)。推送 `mine` 仅同步源码，不会自动生成 APK 或发布版本。应用内「检查更新」只查询上游正式 Release 并跳转浏览器，不提供个人包。个人数据库为 v22、当前对齐的上游为 v21，不应直接安装上游 APK 覆盖个人版；请备份后安装个人构建更新。
 
 ## 技术栈
 
@@ -84,7 +84,7 @@ Veri Fin 是一款仅面向 Android 的个人记账应用。没有账号、没�
 
 可以从 [官网](https://verifin.talyra42.top/) 或 [GitHub Releases](https://github.com/LumiDesk/verifin/releases) 下载上游 Android 安装包。GitHub 分发版提供 `arm64-v8a` APK。
 
-本 fork 的新增功能只在个人构建中可用：[Build APK (mine)](https://github.com/yaarb55646/verifin/actions/workflows/mine-build.yml) 的 Artifacts 安装包，或按 [MY_FORK.md](MY_FORK.md) 在本地构建。上游 Releases 不包含这些功能。
+本 fork 的新增功能只在个人构建中可用：[Build APK (mine)](https://github.com/yaarb55646/verifin/actions/workflows/mine-build.yml) 的 Artifacts 安装包。上游 Releases 不包含这些功能；本地构建仅用于诊断，个人交付采用上述 CI 产物。
 
 升级前请先在应用内导出备份，直接覆盖安装，不要卸载应用或清除应用数据。
 

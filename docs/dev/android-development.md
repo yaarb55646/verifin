@@ -164,8 +164,9 @@ release 构建命令重新生成；不要手改注册文件，也不要为此把
   （`root_navigation_liquid_glass.dart` 适配的本地 vendor `GlassTabBar.bottom`）是唯一例外。其他位置出现背景模糊、渐变或 Shader 滤镜即为回归。
 - 提交前 format、analyze、全量测试及发布外观专项；数据库相关改动跑 ffi 持久化/迁移矩阵。
 - 正式 APK/AAB 只由授权后的 CI 发布生成。本地 APK 是诊断证据，不作为正式交付。
-- GitHub 自分发 APK 由 CI 校验：原生库只能包含 `arm64-v8a`，且 `versionCode` 必须与 `pubspec.yaml` 的 build number 一致；ABI 拆分不得恢复默认的 versionCode 偏移，否则 GitHub / Play 渠道间无法正常覆盖升级。
+- 上游标签发版的 GitHub APK 由 CI 校验：原生库只能包含 `arm64-v8a`，且 `versionCode` 必须与 `pubspec.yaml` 的 build number 一致；ABI 拆分不得恢复默认的 versionCode 偏移，否则 GitHub / Play 渠道间无法正常覆盖升级。
 - 个人 fork 可手动运行 `.github/workflows/mine-build.yml`，从 Artifacts 下载验收 APK；`mine` push 不自动构建或发版。应用内检查更新仍查询上游 Release，个人 Artifacts 通过手动安装更新。
+- 个人 fork 采用 `mine-build.yml` 的 Artifacts；其参数与上游标签构建不同，须核对实际 Flutter 引擎/应用 ABI、包名、版本和签名，不能套用标签构建的包体结论。当前产物与校验范围见 [MY_FORK.md](../../MY_FORK.md#当前个人验收包)。
 - CI 成功后下载同签名、更高 versionCode APK 覆盖安装，保留账目；用户验收后才提升 Latest。
 - 应用内「检查更新」只识别正式版；预发布版本请在 Releases 页面手动下载。发布后核对 releases 列表中的版本与 APK 元数据。
   用户要求自行通过应用内检查更新升级时，只把用户带到对应的 Release 页面，不代替用户下载或安装。

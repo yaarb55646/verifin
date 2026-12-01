@@ -15,7 +15,7 @@
 | Android applicationId | `top.talyra42.verifin` |
 | 许可证 | GPL-3.0-or-later，保留上游版权与 LICENSE |
 
-个人开发保留独立提交，通过 merge 同步上游，不重写已上传历史。源码上传、验收构建、打标签和 Release 发布是独立授权事项。临时同步分支完成检查后，经用户确认才提交并并回 `mine`。
+个人开发保留独立提交，通过 merge 同步上游，不重写已上传历史。源码上传、验收构建、打标签和 Release 发布是独立授权事项。同步范围已获授权时，完成检查后提交并合回 `mine`，同一授权不重复确认。
 
 ## 个人功能
 
@@ -84,11 +84,32 @@ flutter test
 
 `pubspec.yaml` 与 `pubspec.lock` 跟随此次对齐的上游版本，依赖由固定 Flutter 3.47.2 的 `flutter pub get` 解析。依赖安装后检查 lock 差异，不手改锁文件、不顺手升级。图片、压缩、偏好、SQLite、通知和生物识别等依赖还需 release/R8 真机验证。
 
-新增兼容回归在 `test/monthly_panel_compatibility_test.dart`（冷启动、备份恢复、开关/排序、新旧共存与幂等）和 `test/suishouji_keywords_compatibility_test.dart`（真实 fixture 预览零写入、分类复用及关键词保留）。当前分支的测试结果以本轮执行输出为准，不把旧运行记录当作新版本通过证明。
+个人功能与升级兼容的主要回归：
+
+- `test/fork_database_upgrade_test.dart`：真实个人 v20 / 上游 v20、v21 结构升级；金额、日期、关键词、旧附件、到账/待到账退款及标量退款冷启动幂等。
+- `test/quick_entry_minor_units_test.dart`、`test/quick_entry_text_test.dart`：CNY/JPY/KWD 金额、算式精度、超长与非正结果，以及默认账户失效/隐藏时的入口一致性。
+- `test/reports_ranking_drilldown_test.dart`、`test/transaction_window_test.dart`：排行期间、跨月窗口、清空筛选及窄屏布局。
+- `test/monthly_panel_compatibility_test.dart`、`test/suishouji_keywords_compatibility_test.dart`：旧面板开关/排序、真实账单预览零写入与分类关键词保留。
+
+验证结论必须对应具体源码提交；后续代码改动需要重新检查，不能沿用旧版本的通过记录。
 
 本地诊断使用 `--flavor diagnostic` 隔离用户数据。正式交付由 CI 构建；同步源码不等于已有可验收 APK。界面截图说明见 [截图目录](docs/screenshots/README.md)。
 
 当前仍有待修复的导入缺陷：[L18 · 不完整随手记 xlsx 可能静默漏导入](docs/dev/known-limitations.md#l18--不完整的随手记-xlsx-可能漏导入整张工作表且不报错)。原有测试通过不代表覆盖此异常输入；复现方法和修复要求以该条目为准。
+
+## 当前个人验收包
+
+| 项目 | 当前产物 |
+| --- | --- |
+| 版本 / 源码 | `1.22.4+195` / `6a152894` |
+| CI 构建 | [Build APK (mine) #46590446916](https://github.com/yaarb55646/verifin/actions/runs/46590446916)，2026-12-01，`run_checks=true` |
+| 文件名 | `verifin-mine-20261201-6a15289-upstream-v1.22.4.apk` |
+| 文件大小 | 36,426,759 字节，约 36.4 MB |
+| SHA-256 | `53c4d5be56e8f8c0dd8159285f43992c4bcd88cbeec1cd8ae658098429fdbd09` |
+
+该源码已通过格式化、静态分析和 1,647 项本地测试；CI 的检查、release/R8 编译和上传均成功。下载后已核对产物摘要、APK 签名、包名与版本号，签名与仓库现有证书一致，包为非 debuggable。Flutter 引擎和应用代码仅支持 `arm64-v8a`；个人工作流未使用 ABI split，包内还带有少量其他 ABI 的插件库，不代表支持相应设备。
+
+此状态仅表示可开始验收；真机覆盖升级、冷启动、图片/分享入口、提醒和生物识别仍需设备验证。从旧个人版升级前，先在「数据管理」导出备份，再覆盖安装本个人包；数据库升级后不能直接降回旧版继续使用已升级的库。
 
 ## 个人 APK 与更新边界
 
@@ -96,7 +117,7 @@ flutter test
 2. 获得构建授权后，手动选择目标分支，保持 `run_checks` 开启。
 3. 从本次运行的 Artifacts 下载 APK，产物保留 30 天。
 
-该工作流仅由 `workflow_dispatch` 触发，不因 `mine` push 自动运行，不创建 Release、不独立修改版本号。实际 ABI 和包体大小以构建产物为准。使用既有签名，不重生成、不替换；安装前备份，直接覆盖个人版，不卸载或清数据。
+该工作流仅由 `workflow_dispatch` 触发，不因 `mine` push 自动运行，不创建 Release、不独立修改版本号。构建产物的 ABI、版本号、签名和文件摘要应逐项核对；不能仅凭工作流标题认定包内容。使用既有签名，不重生成、不替换；安装前备份，直接覆盖个人版，不卸载或清数据。
 
 本地 `github` flavor 的验收 APK 位于 `build/app/outputs/flutter-apk/app-github-release.apk`。`dart run scripts/clean.dart` 会删除整个 `build/`；需要保留安装包时，先将它复制到仓库外。
 
@@ -118,10 +139,16 @@ flutter test
 
 用户授权同步后，先确认工作树干净，fetch 上游，检查提交范围和 schema 版本；用 `git merge-tree` 预演，再在临时同步分支 `git merge --no-commit --no-ff <upstream-sha>`。不使用整文件选上游来覆盖个人功能，不把无文本冲突等同于行为兼容。
 
-解决冲突后，执行定向测试、全量分析/测试，核对锁文件、文档、备份和 Android 验收范围。经用户确认提交，再把验证后的同步分支并回 `mine`；上传授权后只推送 `origin mine`，不推标签、不发版。`main` 镜像更新单独进行。
+解决冲突后，执行定向测试、全量分析/测试，核对锁文件、文档、备份和 Android 验收范围。在已授权同步范围内提交并把验证后的同步分支合回 `mine`；上传授权后只推送 `origin mine`，不推标签、不发版。`main` 镜像更新单独进行。
 
 上游维护者通过 PR 合入受保护 `main`，正式发布使用 `scripts/publish.dart`，需要 GitHub CLI 与独立发布授权。个人源码同步不走该发布脚本，本机没有 `gh` 时不为同步任务安装它。
 
 **数据库兼容路径**：已发布个人 v20 的关键词迁移保持原义；个人 v21 在分别检查交易/周期规则实际日期列后，补齐日历日迁移并转换整数金额；v22 为缺少关键词的上游 v20/v21 数据库补列。旧个人关键词、日期、各币种金额、预算和旧附件字节均须保留，重复打开不得再次换算。历史结构冻结在 `test/fixtures/schema_*.json`，由 `test/fork_database_upgrade_test.dart` 与迁移矩阵验证。以后上游继续升库时仍须核对实际结构，禁止只比较版本号。
 
 **上游通用行为**：图片识账使用视觉模型，压缩图片会发送到用户配置的 AI 端点；不再经过端上 OCR。上游只保留发布构建工作流，PR/main push 不运行常规 CI；本 fork 的 `mine-build.yml` 继续提供手动构建与可开启的完整检查。
+
+## 协作与清理
+
+- 主代理可以自主安排后台子代理，任一时刻最多保留一个子代理；加上主代理的总模型并发不得超过 3。子代理不得再嵌套创建代理，其任务范围、结论采纳和最终改动由主代理审核控制。
+- 同步和构建完成、用户要求清理时，先核对成果已提交且验收 APK 已保存，再删除本任务的临时工作树、已合并同步分支、过程脚本/日志、下载中间包和可重建缓存。临时恢复快照只有在确认其内容已纳入历史后才删除。
+- 源码、迁移测试及历史结构 fixture、签名文件、`LOCAL_ENVIRONMENT.md`、`android/local.properties`、个人参考素材和已交付 APK 都属于保留内容，不能按“临时文件”一并清除。不要用无差别 `git clean -fdx` 清理整个仓库。
